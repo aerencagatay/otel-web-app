@@ -8,7 +8,6 @@ import AvailabilitySearch from "./availability-search";
 import RoomCard from "./room-card";
 import BookingForm from "./booking-form";
 import BookingSummary from "./booking-summary";
-import { Loader2 } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 import { setBookingContext } from "@/lib/booking-context";
 
@@ -55,6 +54,21 @@ export default function BookingFlow() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  // Bekleme göstergesinin 400ms eşiği: hızlı cevapta skeleton hiç görünmez,
+  // böylece yanıp sönme (flash) olmaz. Spinner yerine skeleton kullanılıyor —
+  // cevabın ŞEKLİ biliniyor (N adet oda kartı) ve sonsuz dönen ikon
+  // döngüsü reduced-motion altında donarak bozuk arayüz sinyali veriyordu.
+  const [showSkeleton, setShowSkeleton] = useState(false);
+
+  useEffect(() => {
+    if (!loading) {
+      setShowSkeleton(false);
+      return;
+    }
+    const timer = setTimeout(() => setShowSkeleton(true), 400);
+    return () => clearTimeout(timer);
+  }, [loading]);
 
   const [prefill, setPrefill] = useState<Partial<SearchParams> | undefined>(
     undefined
@@ -233,24 +247,31 @@ export default function BookingFlow() {
       </div>
 
       {error && (
-        <div className="border border-red-700/25 bg-red-50 text-red-700 px-4 py-3 mb-6 text-[14px] rounded-[var(--radius-sm)]">
+        <div className="field-error border border-clay/25 bg-clay/8 px-4 py-3 mb-6 text-[14px] rounded-[var(--radius-sm)]">
           {error}
         </div>
       )}
 
       {step === "search" && (
-        <div className="relative">
+        <div>
           <AvailabilitySearch
             onSearch={runSearch}
             loading={loading}
             prefill={prefill}
           />
-          {loading && (
-            <div className="absolute inset-0 bg-[var(--color-ivory)]/85 flex items-center justify-center z-10 backdrop-blur-[2px]">
-              <Loader2 className="animate-spin text-gold" size={32} />
-              <span className="ml-3 text-text-light text-[14px]">
+          {/* Form YERİNDE kalır: overlay/blur yok, kullanıcı az önce girdiği
+              tarihleri görmeye devam eder. Sonucun geleceği yere, cevabın
+              şeklini önceden çizen parıltısız skeleton satırları gelir. */}
+          {showSkeleton && (
+            <div className="mt-8" aria-live="polite">
+              <p className="text-stone-55 text-[14px] m-0 mb-4">
                 {t("flow.checking")}
-              </span>
+              </p>
+              <div className="flex flex-col gap-5" aria-hidden="true">
+                <div className="skeleton-row h-[120px]" />
+                <div className="skeleton-row h-[120px]" />
+                <div className="skeleton-row h-[120px]" />
+              </div>
             </div>
           )}
         </div>
@@ -276,7 +297,9 @@ export default function BookingFlow() {
 
           {rooms.length === 0 ? (
             <div className="state-surface">
-              <p className="text-text-light text-[16px] mb-4 m-0">
+              {/* "Dolu" durumu: sinyal rengi clay, animasyonsuz. Kötü haber
+                  sakin ve doğrudan verilir; vurgulanmaz. */}
+              <p className="text-clay text-[16px] mb-4 m-0">
                 {t("flow.noRooms")}
               </p>
               {alternatives.length > 0 ? (

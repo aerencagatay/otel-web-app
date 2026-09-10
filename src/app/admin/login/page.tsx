@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Lock, Loader2 } from "lucide-react";
+import { Lock } from "lucide-react";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -65,7 +65,7 @@ export default function AdminLoginPage() {
           className="premium-trip-card p-8 md:p-9"
         >
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 mb-4 text-[14px]">
+            <div className="field-error bg-clay/8 border border-clay/25 px-4 py-3 mb-4 text-[14px]">
               {error}
             </div>
           )}
@@ -99,12 +99,10 @@ export default function AdminLoginPage() {
             className="btn-gold w-full border-none py-3.5 text-[11px] tracking-[0.18em]"
             disabled={loading}
           >
-            {loading ? (
-              <Loader2 className="inline w-4 h-4 mr-2 animate-spin" />
-            ) : (
-              <Lock className="inline w-4 h-4 mr-2" />
-            )}
-            {loading ? "Giriş yapılıyor..." : "Giriş Yap"}
+            {/* Dönen ikon yok: durum metni tek başına yeterli ve
+                reduced-motion altında donmaz. */}
+            {!loading && <Lock className="inline w-4 h-4 mr-2" />}
+            {loading ? "Giriş yapılıyor…" : "Giriş Yap"}
           </button>
         </form>
       </div>

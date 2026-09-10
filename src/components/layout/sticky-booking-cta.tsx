@@ -12,6 +12,12 @@ import { CalendarPlus } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useCookieConsentResolved } from "@/components/layout/cookie-banner";
 
+/* globals.css'teki --ease / --ease-exit ile aynı eğriler. Çıkış girişten
+   kısadır (%75): ağır bir kapı yumuşak kapanır ama kapanırken oyalanmaz. */
+const EASE: [number, number, number, number] = [0.2, 0.7, 0.3, 1];
+const EASE_EXIT: [number, number, number, number] = [0.4, 0, 0.7, 0.4];
+
+
 const HIDE_ON = new Set([
   "/reservation",
   "/admin",
@@ -53,10 +59,13 @@ export default function StickyBookingCta() {
                süre kısa ve tek yönlü — dikkat çalmaz. */
             initial={reduceMotion ? { opacity: 0 } : { y: "100%" }}
             animate={reduceMotion ? { opacity: 1 } : { y: 0 }}
-            exit={reduceMotion ? { opacity: 0 } : { y: "100%" }}
+            exit={reduceMotion
+              ? { opacity: 0, transition: { duration: 0 } }
+              : { y: "100%", transition: { duration: 0.18, ease: EASE_EXIT } }
+            }
             transition={{
               duration: reduceMotion ? 0 : 0.24,
-              ease: [0.2, 0.7, 0.3, 1],
+              ease: EASE,
             }}
           >
             <Link

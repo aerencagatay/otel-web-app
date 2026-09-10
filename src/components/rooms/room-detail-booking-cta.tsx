@@ -101,7 +101,7 @@ export default function RoomDetailBookingCta({ roomType }: Props) {
         </select>
       </div>
       {invalid && (
-        <p className="text-red-700 text-[12px] mt-3 m-0">{t("invalidDate")}</p>
+        <p className="field-error text-[12px] mt-3 m-0">{t("invalidDate")}</p>
       )}
       <button type="submit" className="btn-cta-solid w-full justify-center mt-4 inline-flex items-center gap-2">
         {t("checkAvailability")}

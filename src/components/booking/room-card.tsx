@@ -35,11 +35,16 @@ export default function RoomCard({ room, checkIn, checkOut, onSelect }: Props) {
           alt={roomLabel}
           width={560}
           height={420}
-          className="w-full h-full object-cover transition-transform duration-[650ms] ease-out group-hover:scale-[1.05]"
+          className="w-full h-full object-cover transition-transform duration-[var(--dur-panel)] ease-[var(--ease)] group-hover:scale-[1.02]"
         />
       </div>
       <div className="room-select-card__body">
-        <span className="room-select-card__tag room-select-card__tag--accent">
+        {/* "Müsait" durum rozeti — sinyal rengi olive-signal, animasyonsuz.
+            NOT: /api/availability yalnızca available > 0 olan odaları döner
+            (src/lib/sheets/availability.ts:114), yani bu kart hiçbir zaman
+            "dolu" durumunu göstermez; dolu durumu booking-flow'daki
+            rooms.length === 0 dalında (flow.noRooms) temsil edilir. */}
+        <span className="room-select-card__tag room-select-card__tag--signal">
           {t("roomsAvailable", { count: room.available })}
         </span>
         <h3 className="font-heading text-xl md:text-2xl font-semibold text-dark m-0 mb-3 leading-snug tracking-tight">

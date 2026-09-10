@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   LogOut,
-  Loader2,
   CheckCircle,
   XCircle,
   Clock,
@@ -141,8 +140,8 @@ export default function AdminDashboard() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
           <div className="bg-white border border-border p-6 shadow-[0_1px_0_rgba(26,28,24,0.04)] rounded-sm">
             <div className="flex items-center gap-4">
-              <div className="w-11 h-11 rounded-sm bg-amber-100 flex items-center justify-center shrink-0">
-                <Clock size={20} className="text-amber-800" strokeWidth={1.5} />
+              <div className="w-11 h-11 rounded-sm bg-stone-05 flex items-center justify-center shrink-0">
+                <Clock size={20} className="text-stone-55" strokeWidth={1.5} />
               </div>
               <div>
                 <div className="text-[11px] text-text-light uppercase tracking-[0.15em]">
@@ -156,8 +155,8 @@ export default function AdminDashboard() {
           </div>
           <div className="bg-white border border-border p-6 shadow-[0_1px_0_rgba(26,28,24,0.04)] rounded-sm">
             <div className="flex items-center gap-4">
-              <div className="w-11 h-11 rounded-sm bg-emerald-100 flex items-center justify-center shrink-0">
-                <CheckCircle size={20} className="text-emerald-800" strokeWidth={1.5} />
+              <div className="w-11 h-11 rounded-sm bg-olive-signal/10 flex items-center justify-center shrink-0">
+                <CheckCircle size={20} className="text-olive-signal" strokeWidth={1.5} />
               </div>
               <div>
                 <div className="text-[11px] text-text-light uppercase tracking-[0.15em]">
@@ -212,8 +211,7 @@ export default function AdminDashboard() {
         {/* Table */}
         {loading ? (
           <div className="flex items-center justify-center py-16 bg-white border border-border">
-            <Loader2 className="animate-spin text-gold" size={28} />
-            <span className="ml-3 text-text-light">Yükleniyor...</span>
+            <span className="text-stone-55">Yükleniyor…</span>
           </div>
         ) : filtered.length === 0 ? (
           <div className="text-center py-16 bg-white border border-border">
@@ -292,24 +290,22 @@ export default function AdminDashboard() {
                         <button
                           onClick={() => handleConfirm(res.reservationId)}
                           disabled={actionLoading === res.reservationId}
-                          className="flex-1 md:flex-none px-5 py-3 bg-green-600 text-white text-[12px] tracking-wide uppercase font-bold hover:bg-green-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-1.5 min-h-[44px]"
+                          className="flex-1 md:flex-none px-5 py-3 bg-olive-signal text-white text-[12px] tracking-wide uppercase font-bold hover:bg-olive-signal/90 transition-colors duration-[var(--dur-micro)] ease-[var(--ease)] disabled:opacity-50 flex items-center justify-center gap-1.5 min-h-[44px]"
                         >
+                          {/* Dönen ikon yerine durum metni. */}
                           {actionLoading === res.reservationId ? (
-                            <Loader2
-                              size={15}
-                              className="animate-spin"
-                            />
+                            "Onaylanıyor…"
                           ) : (
-                            <CheckCircle
-                              size={15}
-                            />
+                            <>
+                              <CheckCircle size={15} />
+                              Onayla
+                            </>
                           )}
-                          Onayla
                         </button>
                         <button
                           onClick={() => handleCancel(res.reservationId)}
                           disabled={actionLoading === res.reservationId}
-                          className="flex-1 md:flex-none px-5 py-3 bg-red-600 text-white text-[12px] tracking-wide uppercase font-bold hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-1.5 min-h-[44px]"
+                          className="flex-1 md:flex-none px-5 py-3 bg-clay text-white text-[12px] tracking-wide uppercase font-bold hover:bg-clay/90 transition-colors duration-[var(--dur-micro)] ease-[var(--ease)] disabled:opacity-50 flex items-center justify-center gap-1.5 min-h-[44px]"
                         >
                           <XCircle size={15} />
                           İptal
@@ -320,7 +316,7 @@ export default function AdminDashboard() {
                       <button
                         onClick={() => handleCancel(res.reservationId)}
                         disabled={actionLoading === res.reservationId}
-                        className="flex-1 md:flex-none px-5 py-3 border border-red-300 text-red-600 text-[12px] tracking-wide uppercase font-bold hover:bg-red-50 transition-colors disabled:opacity-50 flex items-center justify-center gap-1.5 min-h-[44px]"
+                        className="flex-1 md:flex-none px-5 py-3 border border-clay/25 text-clay text-[12px] tracking-wide uppercase font-bold hover:bg-clay/8 transition-colors duration-[var(--dur-micro)] ease-[var(--ease)] disabled:opacity-50 flex items-center justify-center gap-1.5 min-h-[44px]"
                       >
                         <XCircle size={15} />
                         İptal Et
