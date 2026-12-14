@@ -2,10 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 /**
- * Passthrough kök layout. `<html>`/`<body>` burada DEĞİL — birden fazla root
- * layout var:
- *   - herkese açık, çok dilli sayfalar → `src/app/[locale]/layout.tsx`
- *   - admin (yalnızca TR) → `src/app/admin/layout.tsx`
+ * Passthrough kök layout. `<html>`/`<body>` burada DEĞİL — herkese açık,
+ * çok dilli sayfalar `src/app/[locale]/layout.tsx` içinde.
  * Bu dosya yalnızca global CSS'i enjekte eder ve `metadataBase` gibi tüm
  * uygulama genelinde geçerli meta ayarlarını taşır.
  */

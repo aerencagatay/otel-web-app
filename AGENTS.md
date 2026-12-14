@@ -14,10 +14,10 @@ Bu bölüm iş bilgilerinin kanonik kaynağıdır. Bir agent tanımı veya sayfa
 - **E-posta:** karaduttas@gmail.com
 - **Check-in / Check-out:** 14:00 / 12:00
 - **Toplam oda:** 28
-- **Başlangıç fiyatı:** `src/lib/config/pricing.ts`'ten dinamik hesaplanır (2026-07 itibarıyla yaklaşan min ₺9.000/gece) — NOT: fiyat/istatistik gibi değerlerde CANLI SİTEDEKİ (src/) değer esastır; bu dosya canlı siteyle çelişirse siteyi değiştirme, bu dosyayı güncelle
+- **Başlangıç fiyatı:** Panel API'sinden gelir (`/api/v1/rates` başlangıç fiyatları; yaklaşan en düşük gecelik fiyat) — NOT: fiyat/istatistik gibi değerlerde CANLI SİTEDEKİ (src/) değer esastır; bu dosya canlı siteyle çelişirse siteyi değiştirme, bu dosyayı güncelle
 - **Turizm Lisansı:** 24921
 - **Konum notu:** Kadırga Koyu'na 5 km
-- **Rezervasyon modeli:** Telefon öncelikli; online ödeme YOK. Dinamik rezervasyon (kapora akışı) Vercel/Next.js üzerinde planlı.
+- **Rezervasyon modeli:** Panel API'si (müsaitlik, fiyat, rezervasyon panelden); telefonla onay; online ödeme YOK.
 - **Rezervasyon URL konfigürasyonu:** `js/booking-config.js` → `window.KARADUT_BOOKING_URL`
 
 ## Oda tipleri (tüm sayfalarda bu adlar aynen kullanılır — kullanıcı onayı 2026-07-03)
@@ -26,11 +26,11 @@ Bu bölüm iş bilgilerinin kanonik kaynağıdır. Bir agent tanımı veya sayfa
 2. **Traditional Kısmi Deniz Manzaralı** — 22m², max 2 kişi
 3. **Aile Suit Deniz Manzaralı** — 44m², max 4 kişi
 
-Anasayfa ve /rooms oda kartlarında `src/lib/config/pricing.ts`'ten türetilen
+Anasayfa ve /rooms oda kartlarında panel API'sinden (`panelStartingPrices`) gelen
 gerçek başlangıç fiyatı GÖSTERİLİR ("₺7.200'den başlayan / gece" biçiminde;
 kullanıcı kararı 2026-07-08, önceki "fiyat gösterme" kararını geçersiz kılar).
 Fiyat tanımlı ay yoksa zarif fallback: "Fiyat için bize ulaşın". Fiyat değerleri
-elle yazılmaz, her zaman `pricing.ts`'ten hesaplanır.
+elle yazılmaz, her zaman panel API'sinden gelir.
 
 ## Oda fotoğrafı kaynak eşlemesi (kullanıcı kararı 2026-07-08)
 

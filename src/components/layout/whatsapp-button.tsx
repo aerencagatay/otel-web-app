@@ -114,8 +114,7 @@ export default function WhatsAppButton() {
       : t("contextMessage", { dates });
   }
 
-  const show =
-    !pathname?.startsWith("/admin") && consentResolved && !hiddenByScroll;
+  const show = consentResolved && !hiddenByScroll;
 
   return (
     <LazyMotion features={domAnimation} strict>

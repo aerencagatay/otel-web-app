@@ -20,8 +20,6 @@ const EASE_EXIT: [number, number, number, number] = [0.4, 0, 0.7, 0.4];
 
 const HIDE_ON = new Set([
   "/reservation",
-  "/admin",
-  "/admin/login",
   "/booking-success",
 ]);
 
@@ -44,7 +42,7 @@ export default function StickyBookingCta() {
   const reduceMotion = useReducedMotion();
 
   const routeAllows =
-    !!pathname && !pathname.startsWith("/admin") && !HIDE_ON.has(pathname);
+    !!pathname && !HIDE_ON.has(pathname);
   const show = routeAllows && consentResolved;
 
   return (

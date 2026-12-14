@@ -6,12 +6,12 @@
  * Yalnizca sayilari yazdirir; misafir verisi ciktiya basilmaz.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
-import { parseMonthSheet } from "../src/lib/sheets/parser";
-import type { ParsedMonth } from "../src/lib/sheets/parser";
-import { monthToTabName } from "../src/lib/sheets/availability";
-import { getReservationLogs } from "../src/lib/sheets/log";
-import { ROOM_PRICING } from "../src/lib/config/pricing";
-import { buildPanelExport } from "../src/lib/panel/export";
+import { parseMonthSheet } from "./lib/sheets/parser";
+import type { ParsedMonth } from "./lib/sheets/parser";
+import { monthToTabName } from "./lib/sheets/tab-name";
+import { getReservationLogs } from "./lib/sheets/log";
+import { ROOM_PRICING } from "./lib/pricing-data";
+import { buildPanelExport } from "./lib/panel/export";
 
 function istanbulYearMonth(): [number, number] {
   const parts = new Intl.DateTimeFormat("en-CA", {
