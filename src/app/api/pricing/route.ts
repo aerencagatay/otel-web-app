@@ -11,8 +11,8 @@ const MAX_MONTHS = 6;
  * Returns a day -> nightly price map for the date-range-picker calendar.
  * Prices come from the panel API (`/api/v1/rates`). Without a valid
  * `roomType` the panel picks the cheapest room type and marks `from: true`.
- * Short browser cache only: the hotel can change prices in the panel at any
- * time.
+ * 5-minute browser + CDN cache (s-maxage): the hotel can change prices in the
+ * panel at any time, and CDN caching protects the panel's per-key rate limit.
  */
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
@@ -59,6 +59,6 @@ export async function GET(request: NextRequest) {
 
   return NextResponse.json(
     { roomType: pricedRoomType ?? null, from: Boolean(from), prices: prices ?? {} },
-    { headers: { "Cache-Control": "public, max-age=300" } }
+    { headers: { "Cache-Control": "public, max-age=300, s-maxage=300" } }
   );
 }
