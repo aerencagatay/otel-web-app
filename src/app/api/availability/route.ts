@@ -1,11 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { availabilitySchema } from "@/lib/utils/validation";
-import { checkAvailability, findNearestAvailability } from "@/lib/sheets/availability";
+import { panelSearch } from "@/lib/panel/client";
 import { isPastDate } from "@/lib/utils/dates";
 import {
   getClientIp,
   availabilityLimiter,
 } from "@/lib/security/rate-limit";
+
+/** Panelin 400 kodları → sitenin istemciye döndüğü kodlar. */
+const PANEL_400_MAP: Record<string, string> = {
+  invalidParams: "invalidParams",
+  pastDate: "pastDate",
+  checkoutAfterCheckin: "checkoutAfterCheckin",
+  tooLong: "invalidParams",
+};
 
 export async function GET(request: NextRequest) {
   try {
@@ -38,24 +46,32 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const totalGuests = adults + children;
-    const rooms = await checkAvailability(
-      checkIn,
-      checkOut,
-      roomType,
-      totalGuests
-    );
+    // Müsaitlik, fiyat (totalPrice) ve kapora panelden gelir; alternatif
+    // tarih önerileri de (oda yoksa) panel yanıtında bulunur.
+    const result = await panelSearch({ checkIn, checkOut, adults, children, roomType });
+
+    if (!result.ok) {
+      if (result.status === 400) {
+        return NextResponse.json(
+          { error: PANEL_400_MAP[result.error] ?? "invalidParams" },
+          { status: 400 }
+        );
+      }
+      if (result.status === 429) {
+        return NextResponse.json({ error: "rateLimit" }, { status: 429 });
+      }
+      if (result.status === 503) {
+        return NextResponse.json({ error: "serviceUnavailable" }, { status: 503 });
+      }
+      console.error(`Availability check error: panel ${result.status} ${result.error}`);
+      return NextResponse.json({ error: "availabilityError" }, { status: 500 });
+    }
+
+    // İstemci yalnızca müsait odaları gösterir (dolu durum = boş liste).
+    const rooms = result.data.rooms.filter((room) => room.available > 0);
 
     if (rooms.length === 0) {
-      // Aynı uzunlukta ±1..±7 gün kaydırılmış pencerelerde alternatif ara.
-      // minGuests da geçirilir — misafir sayısına uymayan tarihler önerilmez.
-      const alternatives = await findNearestAvailability(
-        checkIn,
-        checkOut,
-        roomType,
-        totalGuests
-      );
-      return NextResponse.json({ rooms, alternatives });
+      return NextResponse.json({ rooms, alternatives: result.data.alternatives ?? [] });
     }
 
     return NextResponse.json({ rooms });

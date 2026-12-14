@@ -5,7 +5,6 @@ import { DayPicker, type DateRange } from "react-day-picker";
 import type { DayButtonProps } from "react-day-picker";
 import { tr, enUS } from "react-day-picker/locale";
 import { useLocale, useTranslations } from "next-intl";
-import { calculateStayTotal } from "@/lib/config/pricing";
 import { approxEur } from "@/lib/config/hotel";
 import "react-day-picker/style.css";
 
@@ -50,6 +49,26 @@ function fromISO(s?: string) {
   if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) return undefined;
   const [y, m, d] = parts;
   return new Date(y, m - 1, d);
+}
+
+/** Nightly prices summed over [from, to); total is null if any night is unpriced. */
+function sumStay(
+  prices: Record<string, number>,
+  from: Date,
+  to: Date
+): { nights: number; total: number | null } {
+  let nights = 0;
+  let total = 0;
+  let complete = true;
+  const d = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+  while (d < to) {
+    nights += 1;
+    const price = prices[toISO(d)];
+    if (price == null) complete = false;
+    else total += price;
+    d.setDate(d.getDate() + 1);
+  }
+  return { nights, total: complete && nights > 0 ? total : null };
 }
 
 /**
@@ -111,11 +130,13 @@ export default function DateRangePicker({
 
   const [visibleMonth, setVisibleMonth] = useState<Date>(range.from ?? today);
   const [priceMap, setPriceMap] = useState<Record<string, number>>({});
-  const [priceRoomType, setPriceRoomType] = useState<string | null>(null);
+  // Room type the current priceMap belongs to (panel may pick the cheapest).
+  const pricedTypeRef = useRef<string | null>(null);
 
-  // Fetch the static pricing map for the months currently on screen. Cheap
-  // (config-derived, 1h edge-cacheable) so re-fetching on month navigation is
-  // fine; an AbortController guards against out-of-order responses.
+  // Fetch the panel-backed pricing map for the months currently on screen
+  // (short browser cache). Months already fetched for the same priced room
+  // type are kept, so a stay spanning a month boundary can still be summed
+  // after navigating; an AbortController guards against out-of-order responses.
   useEffect(() => {
     if (!open) return;
     const months: string[] = [];
@@ -130,8 +151,11 @@ export default function DateRangePicker({
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!data) return;
-        setPriceMap(data.prices ?? {});
-        setPriceRoomType(data.roomType ?? null);
+        const nextType: string | null = data.roomType ?? null;
+        const nextPrices: Record<string, number> = data.prices ?? {};
+        const sameType = pricedTypeRef.current === nextType;
+        pricedTypeRef.current = nextType;
+        setPriceMap((prev) => (sameType ? { ...prev, ...nextPrices } : nextPrices));
       })
       .catch(() => {
         // network hiccup — calendar still works without price labels
@@ -190,9 +214,11 @@ export default function DateRangePicker({
     [priceMap, intlLocale]
   );
 
+  // Summary total = sum of the panel's nightly prices for [checkIn, checkOut).
+  // Only shown when every night has a known price (no fabricated totals).
   const stay =
     showSummary && range.from && range.to
-      ? calculateStayTotal(roomType ?? priceRoomType ?? "", checkIn, checkOut)
+      ? sumStay(priceMap, range.from, range.to)
       : null;
 
   return (

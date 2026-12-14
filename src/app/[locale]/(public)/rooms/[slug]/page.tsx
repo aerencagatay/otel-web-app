@@ -10,7 +10,7 @@ import RoomGalleryLightbox from "@/components/rooms/room-gallery-lightbox";
 import RoomDetailBookingCta from "@/components/rooms/room-detail-booking-cta";
 import { getRoomImages } from "@/lib/config/room-images";
 import { ROOM_TYPE_MAP, getRoomTypeBySlug } from "@/lib/config/room-types";
-import { ROOM_PRICING } from "@/lib/config/pricing";
+import { panelRates, panelStartingPrices } from "@/lib/panel/client";
 import { HOTEL } from "@/lib/config/hotel";
 import { buildAlternates } from "@/i18n/seo";
 import { routing, type Locale } from "@/i18n/routing";
@@ -40,6 +40,39 @@ const ROOM_DETAIL_META: Record<
   traditional_room: { size: 22, viewFeatKey: "partialSeaView", extraFeatKey: "minibar", extraFeatIcon: Wine },
   premium_family: { size: 44, viewFeatKey: "sitting", extraFeatKey: "outdoorTable", extraFeatIcon: Armchair },
 };
+
+/** Sezon fiyat tablosunda gösterilen ay sayısı (içinde bulunulan ay dahil). */
+const SEASON_MONTHS = 6;
+/** Panel fiyatlarının sayfa önbelleğindeki ömrü (sn). */
+const PRICE_REVALIDATE = 3600;
+
+function upcomingMonths(count: number, from: Date = new Date()): string[] {
+  const months: string[] = [];
+  for (let i = 0; i < count; i++) {
+    const d = new Date(from.getFullYear(), from.getMonth() + i, 1);
+    months.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
+  }
+  return months;
+}
+
+/**
+ * Panelin gün bazlı fiyatlarından ay → en düşük gecelik fiyat. Fiyatı olmayan
+ * aylar listelenmez; panel erişilemezse tablo hiç gösterilmez.
+ */
+async function seasonPriceRows(roomType: string): Promise<[string, number][]> {
+  const months = upcomingMonths(SEASON_MONTHS);
+  const result = await panelRates(roomType, months, { revalidate: PRICE_REVALIDATE });
+  if (!result.ok) return [];
+  const byMonth = new Map<string, number>();
+  for (const [date, price] of Object.entries(result.data.prices ?? {})) {
+    if (typeof price !== "number" || price <= 0) continue;
+    const month = date.slice(0, 7);
+    if (!months.includes(month)) continue;
+    const prev = byMonth.get(month);
+    if (prev == null || price < prev) byMonth.set(month, price);
+  }
+  return [...byMonth.entries()].sort(([a], [b]) => a.localeCompare(b));
+}
 
 const DESC_KEY: Record<string, string> = {
   deluxe_sea_view: "list.deluxe.desc",
@@ -99,7 +132,11 @@ export default async function RoomDetailPage({
 
   const name = tr(roomType);
   const images = getRoomImages(roomType);
-  const jsonLd = roomDetailJsonLd(roomType, activeLocale);
+  const [startingPrices, priceRows] = await Promise.all([
+    panelStartingPrices(),
+    seasonPriceRows(roomType),
+  ]);
+  const jsonLd = roomDetailJsonLd(roomType, activeLocale, startingPrices[roomType] ?? null);
 
   const features = [
     { icon: Ruler, text: `${meta.size} m²` },
@@ -111,14 +148,6 @@ export default async function RoomDetailPage({
     { icon: meta.extraFeatIcon, text: t("feat." + meta.extraFeatKey) },
     { icon: Wind, text: t("feat.hairdryer") },
   ];
-
-  const priceTable = ROOM_PRICING[roomType] ?? {};
-  // Geçmiş ayların fiyatları misafiri yanıltmasın: yalnızca içinde
-  // bulunulan ay ve sonrası listelenir (kart etiketiyle tutarlı).
-  const currentMonth = new Date().toISOString().slice(0, 7);
-  const priceRows = Object.entries(priceTable)
-    .filter(([month]) => month >= currentMonth)
-    .sort(([a], [b]) => a.localeCompare(b));
 
   const similarRooms = Object.entries(ROOM_TYPE_MAP).filter(([type]) => type !== roomType);
 
@@ -178,7 +207,7 @@ export default async function RoomDetailPage({
                   <h3 className="m-0 mb-4 font-heading text-xl font-semibold text-ink">
                     {td("seasonPriceTitle")}
                   </h3>
-                  {/* Fiyatlar pricing.ts'ten (ROOM_PRICING) okunur; elle yazılmaz. */}
+                  {/* Fiyatlar panelden okunur (ayın en düşük gecelik fiyatı); elle yazılmaz. */}
                   <div className="overflow-hidden rounded-[var(--radius-sm)] border border-stone-15 bg-white">
                     {priceRows.map(([month, price]) => (
                       <div

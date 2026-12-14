@@ -5,7 +5,6 @@ import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import { Ruler, Users, Waves, Wifi } from "lucide-react";
 import { getRoomCoverImage, getRoomHoverImage } from "@/lib/config/room-images";
-import { getLowestUpcomingPrice } from "@/lib/config/pricing";
 import { approxEur } from "@/lib/config/hotel";
 
 /* ---------------------------------------------------------------------------
@@ -89,7 +88,7 @@ function RoomCard({ room, priceLabel, ctaLabel }: CardProps) {
             <h3 className="m-0 mb-1 font-heading text-[1.3rem] font-semibold text-ink">
               {room.name}
             </h3>
-            {/* Fiyat elle yazılmaz: pricing.ts'ten türetilir (§AGENTS.md). */}
+            {/* Fiyat elle yazılmaz: panelden gelir (§AGENTS.md). */}
             <p className="m-0 mb-3 text-[13px] font-medium text-sea">{priceLabel}</p>
 
             <ul className="m-0 mb-4 flex list-none flex-wrap gap-x-4 gap-y-1.5 p-0 text-[13px] text-stone-55">
@@ -111,18 +110,26 @@ function RoomCard({ room, priceLabel, ctaLabel }: CardProps) {
   );
 }
 
-export default function FeaturedRooms() {
+interface FeaturedRoomsProps {
+  /**
+   * Oda tipi → yaklaşan en düşük gecelik fiyat (tam TL) ya da null. Sunucu
+   * tarafında panelden alınıp (anasayfa) prop olarak geçilir.
+   */
+  startingPrices: Record<string, number | null>;
+}
+
+export default function FeaturedRooms({ startingPrices }: FeaturedRoomsProps) {
   const t = useTranslations("home.featured");
   const tp = useTranslations("pricing");
   const tr = useTranslations("roomTypes");
   const locale = useLocale();
   const intlLocale = locale === "en" ? "en-US" : "tr-TR";
 
-  // Fiyat etiketi her zaman pricing.ts'ten türetilir (elle yazılmaz);
-  // tanımlı ay yoksa zarif "bize ulaşın" fallback'i. EN tarafında yaklaşık
-  // EUR eklenir (hotel.ts EUR_RATE — canlı kur yok).
+  // Fiyat etiketi panelin başlangıç fiyatından türetilir (elle yazılmaz);
+  // fiyat yoksa / panel erişilemezse zarif "bize ulaşın" fallback'i. EN
+  // tarafında yaklaşık EUR eklenir (hotel.ts EUR_RATE — canlı kur yok).
   function priceLabel(roomType: string): string {
-    const price = getLowestUpcomingPrice(roomType);
+    const price = startingPrices[roomType] ?? null;
     if (price == null) return tp("contactForPrice");
     const formatted = price.toLocaleString(intlLocale);
     return locale === "en"

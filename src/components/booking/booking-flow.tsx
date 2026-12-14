@@ -17,6 +17,8 @@ export type RoomResult = {
   available: number;
   depositAmount: number;
   maxGuests: number;
+  /** Konaklamanın toplam bedeli (tam TL, KDV dahil) — panelin arama yanıtından. */
+  totalPrice: number;
 };
 
 export type SearchParams = {

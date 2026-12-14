@@ -1,7 +1,6 @@
 import type { ContactPage, Hotel, HotelRoom, Thing, WithContext } from "schema-dts";
 import { HOTEL } from "@/lib/config/hotel";
 import { ROOM_TYPE_MAP } from "@/lib/config/room-types";
-import { getLowestUpcomingPrice } from "@/lib/config/pricing";
 import { getAverageRating, getRatedReviewCount } from "@/lib/config/reviews";
 import { getRoomCoverImage } from "@/lib/config/room-images";
 
@@ -153,13 +152,19 @@ const ROOM_DETAILS: Record<string, { size: number; description: Record<JsonLdLoc
   },
 };
 
-/** /rooms sayfası: her oda tipi için HotelRoom + Offer. */
-export function roomsJsonLd(locale: JsonLdLocale = "tr"): WithContext<HotelRoom>[] {
+/**
+ * /rooms sayfası: her oda tipi için HotelRoom + Offer. `startingPrices`
+ * panelden gelir (oda tipi → yaklaşan en düşük gecelik fiyat ya da null).
+ */
+export function roomsJsonLd(
+  locale: JsonLdLocale = "tr",
+  startingPrices: Record<string, number | null> = {}
+): WithContext<HotelRoom>[] {
   const roomDetails = ROOM_DETAILS;
 
   return Object.entries(ROOM_TYPE_MAP).map(([roomType, config]) => {
     const details = roomDetails[roomType];
-    const price = getLowestUpcomingPrice(roomType);
+    const price = startingPrices[roomType] ?? null;
 
     return {
       "@context": "https://schema.org",
@@ -197,15 +202,18 @@ export function roomsJsonLd(locale: JsonLdLocale = "tr"): WithContext<HotelRoom>
   });
 }
 
-/** `/rooms/[slug]` oda detay sayfası: tekil HotelRoom + Offer + fotoğraf. */
+/**
+ * `/rooms/[slug]` oda detay sayfası: tekil HotelRoom + Offer + fotoğraf.
+ * `price` panelin başlangıç fiyatıdır; null ise Offer basılmaz.
+ */
 export function roomDetailJsonLd(
   roomType: string,
-  locale: JsonLdLocale = "tr"
+  locale: JsonLdLocale = "tr",
+  price: number | null = null
 ): WithContext<HotelRoom> | null {
   const config = ROOM_TYPE_MAP[roomType];
   if (!config) return null;
   const details = ROOM_DETAILS[roomType];
-  const price = getLowestUpcomingPrice(roomType);
   const image = getRoomCoverImage(roomType);
   const path = locale === "en" ? `/en/rooms/${config.slug}` : `/rooms/${config.slug}`;
 
