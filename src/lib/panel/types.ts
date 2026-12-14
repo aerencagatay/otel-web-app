@@ -76,7 +76,8 @@ export interface PanelLookupData {
   nights: number;
   roomLabel: string;
   roomTypeName: string;
-  depositAmount: number;
+  /** Gecelik ücret (tam TL); panelde saklanan tutar yoksa (ör. eski sistemden aktarılmış kayıt) null. */
+  depositAmount: number | null;
   adults: number;
   children: number;
 }

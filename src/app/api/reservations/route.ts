@@ -108,7 +108,11 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: "rateLimit" }, { status: 429 });
       }
       if (result.status === 503) {
-        return NextResponse.json({ error: "serviceUnavailable" }, { status: 503 });
+        // Zaman aşımı / ağ hatası: panel rezervasyonu kaydetmiş olabilir —
+        // misafir tekrar denemeden önce aramalı (çift kayıt riski).
+        const error =
+          result.error === "bookingUncertain" ? "bookingUncertain" : "serviceUnavailable";
+        return NextResponse.json({ error }, { status: 503 });
       }
       console.error(`Reservation create error: panel ${result.status} ${result.error}`);
       return NextResponse.json(

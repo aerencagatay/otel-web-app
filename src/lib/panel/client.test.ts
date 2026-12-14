@@ -184,8 +184,26 @@ describe("error mapping", () => {
     expect(result).toEqual({ ok: false, status: 503, error: "serviceUnavailable" });
   });
 
-  it("maps a fetch rejection (network/timeout) to 503 serviceUnavailable", async () => {
+  it("maps a fetch rejection (network/timeout) on reads to 503 serviceUnavailable", async () => {
     fetchMock.mockRejectedValueOnce(new DOMException("timed out", "TimeoutError"));
+    const result = await panelLookup({ reservationId: "WEB-1", email: "a@b.co" });
+    expect(result).toEqual({ ok: false, status: 503, error: "serviceUnavailable" });
+  });
+
+  it("booking POST timeout -> 503 bookingUncertain (the panel may have committed)", async () => {
+    fetchMock.mockRejectedValueOnce(new DOMException("timed out", "TimeoutError"));
+    const result = await panelCreateBooking(BOOKING_BODY);
+    expect(result).toEqual({ ok: false, status: 503, error: "bookingUncertain" });
+  });
+
+  it("booking POST network error -> 503 bookingUncertain", async () => {
+    fetchMock.mockRejectedValueOnce(new TypeError("fetch failed"));
+    const result = await panelCreateBooking(BOOKING_BODY);
+    expect(result).toEqual({ ok: false, status: 503, error: "bookingUncertain" });
+  });
+
+  it("booking POST panel 5xx stays serviceUnavailable", async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse(500, { error: "serverError" }));
     const result = await panelCreateBooking(BOOKING_BODY);
     expect(result).toEqual({ ok: false, status: 503, error: "serviceUnavailable" });
   });

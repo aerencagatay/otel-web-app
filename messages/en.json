@@ -781,6 +781,7 @@
     "invalidData": "Invalid details.",
     "invalidParams": "Invalid parameters.",
     "serviceUnavailable": "The reservation system is temporarily unavailable. Please try again later or call us by phone.",
+    "bookingUncertain": "Your reservation may have been received. Please call us before trying again: +90 501 091 34 17",
     "securityFailed": "Security verification failed. Please refresh the page and try again.",
     "pastDate": "The check-in date cannot be in the past.",
     "checkoutAfterCheckin": "Check-out must be after check-in.",

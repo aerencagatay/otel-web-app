@@ -8,6 +8,9 @@ import "server-only";
  * - `Authorization: Bearer ${PANEL_API_KEY}`, 10 sn zaman aşımı.
  * - Panel 5xx / zaman aşımı / ağ hatası / geçersiz yanıt / 401-403 →
  *   `{ ok: false, status: 503, error: "serviceUnavailable" }`.
+ * - İstisna: rezervasyon POST'unda zaman aşımı / ağ hatası →
+ *   `{ ok: false, status: 503, error: "bookingUncertain" }` (panel kaydı
+ *   commit etmiş olabilir; misafir tekrar denemeden önce aramalı).
  * - Diğer 4xx yanıtlar panelin `{ error, details? }` gövdesiyle aynen döner.
  * - Log'a yalnızca yöntem, yol ve durum yazılır; anahtar ve gövde yazılmaz.
  */
@@ -33,6 +36,12 @@ const UNAVAILABLE = {
   error: "serviceUnavailable",
 } as const;
 
+const UNCERTAIN = {
+  ok: false,
+  status: 503,
+  error: "bookingUncertain",
+} as const;
+
 type CacheMode = { cache: "no-store" } | { next: { revalidate: number } };
 
 export function panelConfigured(): boolean {
@@ -50,6 +59,8 @@ async function request<T>(
     query?: Record<string, string | undefined>;
     body?: unknown;
     cacheMode?: CacheMode;
+    /** Zaman aşımı / ağ hatasında sonuç belirsiz (yazma isteği panelde işlenmiş olabilir). */
+    uncertainOnNetworkError?: boolean;
   } = {}
 ): Promise<PanelResult<T>> {
   if (!panelConfigured()) {
@@ -79,7 +90,7 @@ async function request<T>(
   } catch (err) {
     const name = err instanceof Error ? err.name : "unknown";
     console.error(`[panel] ${method} ${path} -> network error (${name})`);
-    return { ...UNAVAILABLE };
+    return options.uncertainOnNetworkError ? { ...UNCERTAIN } : { ...UNAVAILABLE };
   }
 
   let payload: unknown = null;
@@ -142,7 +153,10 @@ export function panelRates(
 export function panelCreateBooking(
   body: PanelBookingBody
 ): Promise<PanelResult<PanelBookingData>> {
-  return request<PanelBookingData>("POST", "/api/v1/bookings", { body });
+  return request<PanelBookingData>("POST", "/api/v1/bookings", {
+    body,
+    uncertainOnNetworkError: true,
+  });
 }
 
 export function panelLookup(body: PanelLookupBody): Promise<PanelResult<PanelLookupData>> {

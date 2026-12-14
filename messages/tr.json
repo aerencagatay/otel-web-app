@@ -781,6 +781,7 @@
     "invalidData": "Geçersiz bilgiler.",
     "invalidParams": "Geçersiz parametreler.",
     "serviceUnavailable": "Rezervasyon sistemi şu anda geçici olarak kullanılamıyor. Lütfen daha sonra tekrar deneyin veya bizi telefonla arayın.",
+    "bookingUncertain": "Rezervasyonunuz alınmış olabilir. Lütfen tekrar denemeden önce bizi arayın: +90 501 091 34 17",
     "securityFailed": "Güvenlik doğrulaması başarısız oldu. Lütfen sayfayı yenileyip tekrar deneyin.",
     "pastDate": "Giriş tarihi geçmişte olamaz.",
     "checkoutAfterCheckin": "Çıkış tarihi giriş tarihinden sonra olmalıdır.",

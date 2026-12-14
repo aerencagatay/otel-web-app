@@ -14,7 +14,8 @@ type LookupResult = {
   nights: number;
   roomLabel: string;
   roomTypeName: string;
-  depositAmount: number;
+  /** null / 0: tutar bilinmiyor (eski sistemden aktarılmış kayıt) — satır gizlenir. */
+  depositAmount: number | null;
   adults: number;
   children: number;
 };
@@ -153,12 +154,14 @@ export default function ReservationLookupForm() {
               <span className="text-text-light">{t("nights")}</span>
               <span className="font-medium text-dark">{result.nights}</span>
             </div>
-            <div className="flex justify-between gap-3">
-              <span className="text-text-light">{t("deposit")}</span>
-              <span className="font-medium text-dark">
-                {result.depositAmount.toLocaleString("tr-TR")} ₺
-              </span>
-            </div>
+            {result.depositAmount ? (
+              <div className="flex justify-between gap-3">
+                <span className="text-text-light">{t("deposit")}</span>
+                <span className="font-medium text-dark">
+                  {result.depositAmount.toLocaleString("tr-TR")} ₺
+                </span>
+              </div>
+            ) : null}
           </div>
 
           <div className="border-t border-border pt-5">
