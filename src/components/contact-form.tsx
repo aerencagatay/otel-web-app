@@ -96,9 +96,11 @@ export default function ContactForm() {
     }
   }
 
+  // "Onaylandı" sinyali: olive-signal. Animasyonsuz — iyi haberin
+  // vurgulanmaya ihtiyacı yok.
   if (status === "success") {
     return (
-      <div className="border border-green-700/25 bg-green-50 text-green-800 px-5 py-6 rounded-[var(--radius-sm)] flex items-start gap-3">
+      <div className="border border-olive-signal/25 bg-olive-signal/10 text-olive-signal px-5 py-6 rounded-[var(--radius-sm)] flex items-start gap-3">
         <CheckCircle className="w-5 h-5 shrink-0 mt-0.5" />
         <div>
           <p className="font-semibold m-0 mb-1">{t("successTitle")}</p>
@@ -109,7 +111,7 @@ export default function ContactForm() {
           <button
             type="button"
             onClick={() => setStatus("idle")}
-            className="text-[12px] font-semibold tracking-[0.15em] uppercase underline mt-3 bg-transparent border-0 cursor-pointer p-0 text-green-800"
+            className="text-[12px] font-semibold tracking-[0.15em] uppercase underline mt-3 bg-transparent border-0 cursor-pointer p-0 text-olive-signal"
           >
             {t("newMessage")}
           </button>
@@ -122,7 +124,7 @@ export default function ContactForm() {
     <>
       <form onSubmit={handleSubmit} noValidate>
         {status === "error" && errorMessage && (
-          <div className="border border-red-700/25 bg-red-50 text-red-700 px-4 py-3 mb-5 text-[14px] rounded-[var(--radius-sm)] flex items-start gap-2">
+          <div className="field-error border border-clay/25 bg-clay/8 px-4 py-3 mb-5 text-[14px] rounded-[var(--radius-sm)] flex items-start gap-2">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{errorMessage}</span>
           </div>

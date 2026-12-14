@@ -1,22 +1,27 @@
 import { NextRequest, NextResponse } from "next/server";
 import { reservationSchema } from "@/lib/utils/validation";
-import { writePendingReservation } from "@/lib/sheets/reservations";
-import type { ReservationLog } from "@/lib/sheets/log";
 import { ROOM_TYPE_MAP } from "@/lib/config/room-types";
-import { getNightlyPrice } from "@/lib/config/pricing";
-import { generateReservationId } from "@/lib/utils/ids";
 import { nightCount, isPastDate } from "@/lib/utils/dates";
 import { getMailService } from "@/lib/mail";
 import { reportServerError } from "@/lib/monitoring";
-import {
-  pendingReservationEmail,
-  adminNotificationEmail,
-} from "@/lib/mail/templates";
+import { pendingReservationEmail } from "@/lib/mail/templates";
+import { panelCreateBooking } from "@/lib/panel/client";
 import {
   getClientIp,
   reservationLimiter,
 } from "@/lib/security/rate-limit";
 import { verifyTurnstileToken } from "@/lib/security/turnstile";
+
+/**
+ * Panelin 400 kodları → sitenin mevcut hata kodları. Sitede karşılığı
+ * olmayanlar (tooLong, tooManyGuests, bilinmeyenler) `invalidData` olur.
+ */
+const PANEL_400_MAP: Record<string, string> = {
+  pastDate: "pastDate",
+  checkoutAfterCheckin: "checkoutAfterCheckin",
+  invalidRoomType: "invalidRoomType",
+  invalidData: "invalidData",
+};
 
 export async function POST(request: NextRequest) {
   try {
@@ -68,61 +73,56 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const config = ROOM_TYPE_MAP[data.roomType];
-    if (!config) {
+    if (!ROOM_TYPE_MAP[data.roomType]) {
       return NextResponse.json({ error: "invalidRoomType" }, { status: 400 });
     }
 
-    // Generate reservationId BEFORE the sheet write so it can be embedded in
-    // the cell text as an idempotency marker (the post-write verifier in
-    // writePendingReservation reads the cell back and checks for this id).
-    const reservationId = generateReservationId();
-    const nights = nightCount(data.checkIn, data.checkOut);
-    // Deposit (kapora) = one night's price for the check-in season; falls
-    // back to the room's configured amount for months without set pricing.
-    const deposit =
-      getNightlyPrice(data.roomType, data.checkIn) ?? config.depositAmount;
-    const guestName = `${data.firstName} ${data.lastName}`;
-
-    const log: ReservationLog = {
-      reservationId,
-      status: "pending",
+    // Rezervasyon panelde oluşturulur: oda ataması, fiyat/kapora hesabı ve
+    // otele bildirim e-postası panelin işidir. Misafire "rezervasyon alındı"
+    // e-postası sitede kalır.
+    const result = await panelCreateBooking({
+      roomType: data.roomType,
       checkIn: data.checkIn,
       checkOut: data.checkOut,
-      nights,
-      roomType: data.roomType,
-      roomLabel: "", // filled in by writePendingReservation
+      adults: data.adults,
+      children: data.children,
       firstName: data.firstName,
       lastName: data.lastName,
       email: data.email,
       phone: data.phone,
-      adults: data.adults,
-      children: data.children,
-      depositAmount: deposit,
-      notes: data.notes || "",
-      createdAt: new Date().toISOString(),
-      confirmedAt: "",
-      cancelledAt: "",
+      ...(data.notes ? { notes: data.notes } : {}),
       locale: guestLocale,
-    };
+    });
 
-    // Single atomic batchUpdate: monthly cells (value+format) + log row.
-    // Returns null if no room available OR if a concurrent request won the
-    // post-write verification race.
-    const result = await writePendingReservation(
-      data.checkIn,
-      data.checkOut,
-      data.roomType,
-      guestName,
-      reservationId,
-      log
-    );
-
-    if (!result) {
-      return NextResponse.json({ error: "noAvailability" }, { status: 409 });
+    if (!result.ok) {
+      if (result.status === 409) {
+        return NextResponse.json({ error: "noAvailability" }, { status: 409 });
+      }
+      if (result.status === 400) {
+        return NextResponse.json(
+          { error: PANEL_400_MAP[result.error] ?? "invalidData" },
+          { status: 400 }
+        );
+      }
+      if (result.status === 429) {
+        return NextResponse.json({ error: "rateLimit" }, { status: 429 });
+      }
+      if (result.status === 503) {
+        // Zaman aşımı / ağ hatası: panel rezervasyonu kaydetmiş olabilir —
+        // misafir tekrar denemeden önce aramalı (çift kayıt riski).
+        const error =
+          result.error === "bookingUncertain" ? "bookingUncertain" : "serviceUnavailable";
+        return NextResponse.json({ error }, { status: 503 });
+      }
+      console.error(`Reservation create error: panel ${result.status} ${result.error}`);
+      return NextResponse.json(
+        { error: "reservationCreateError" },
+        { status: 500 }
+      );
     }
 
-    const mail = getMailService();
+    const { reservationId, roomLabel, depositAmount } = result.data;
+    const nights = nightCount(data.checkIn, data.checkOut);
 
     // Guest pending email
     try {
@@ -133,46 +133,20 @@ export async function POST(request: NextRequest) {
         checkIn: data.checkIn,
         checkOut: data.checkOut,
         nights,
-        roomLabel: result.roomLabel,
-        depositAmount: deposit,
+        roomLabel,
+        depositAmount,
         locale: guestLocale,
       });
-      await mail.send({ to: data.email, ...template });
+      await getMailService().send({ to: data.email, ...template });
     } catch (mailErr) {
       console.error("Failed to send guest email:", mailErr);
       await reportServerError(mailErr, { stage: "guest_email", reservationId });
       // Don't fail the reservation if email fails
     }
 
-    // Admin notification email (so the hotel can confirm after deposit arrives)
-    try {
-      const adminEmail = process.env.ADMIN_EMAIL;
-      if (adminEmail) {
-        const adminTemplate = adminNotificationEmail({
-          reservationId,
-          firstName: data.firstName,
-          lastName: data.lastName,
-          email: data.email,
-          phone: data.phone,
-          checkIn: data.checkIn,
-          checkOut: data.checkOut,
-          nights,
-          roomLabel: result.roomLabel,
-          adults: data.adults,
-          children: data.children,
-          depositAmount: deposit,
-          notes: data.notes,
-        });
-        await mail.send({ to: adminEmail, ...adminTemplate });
-      }
-    } catch (mailErr) {
-      console.error("Failed to send admin notification:", mailErr);
-      await reportServerError(mailErr, { stage: "admin_email", reservationId });
-    }
-
     return NextResponse.json({
       reservationId,
-      roomLabel: result.roomLabel,
+      roomLabel,
       message: "Rezervasyonunuz başarıyla oluşturuldu.",
     });
   } catch (err) {

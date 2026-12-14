@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Search, Loader2, Phone, MessageCircle, Clock, CalendarCheck2 } from "lucide-react";
+import { Search, Phone, MessageCircle, Clock, CalendarCheck2 } from "lucide-react";
 import { HOTEL } from "@/lib/config/hotel";
 import { whatsappUrl } from "@/lib/config/whatsapp";
 
@@ -14,7 +14,8 @@ type LookupResult = {
   nights: number;
   roomLabel: string;
   roomTypeName: string;
-  depositAmount: number;
+  /** null / 0: tutar bilinmiyor (eski sistemden aktarılmış kayıt) — satır gizlenir. */
+  depositAmount: number | null;
   adults: number;
   children: number;
 };
@@ -106,12 +107,14 @@ export default function ReservationLookupForm() {
           className="btn-cta-solid w-full justify-center inline-flex items-center gap-2 py-3.5"
           disabled={loading}
         >
-          {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+          {/* Dönen ikon yerine statik metin: reduced-motion altında
+              dönen ikon donuyordu; metin her iki modda aynı çalışır. */}
+          {!loading && <Search className="w-4 h-4" />}
           {loading ? t("searching") : t("submit")}
         </button>
 
         {error && (
-          <p className="text-red-700 text-[13px] mt-4 text-center m-0">{error}</p>
+          <p className="field-error text-[13px] mt-4 text-center m-0">{error}</p>
         )}
       </form>
 
@@ -124,10 +127,10 @@ export default function ReservationLookupForm() {
             <span
               className={`text-[10px] tracking-[0.16em] uppercase font-semibold px-3 py-1.5 rounded-[var(--radius-pill)] ${
                 result.status === "confirmed"
-                  ? "bg-green-100 text-green-800"
+                  ? "bg-olive-signal/10 text-olive-signal"
                   : result.status === "cancelled"
-                    ? "bg-red-100 text-red-700"
-                    : "bg-amber-100 text-amber-900"
+                    ? "bg-clay/10 text-clay"
+                    : "bg-stone-05 text-stone-80"
               }`}
             >
               {statusLabel[result.status]}
@@ -151,12 +154,14 @@ export default function ReservationLookupForm() {
               <span className="text-text-light">{t("nights")}</span>
               <span className="font-medium text-dark">{result.nights}</span>
             </div>
-            <div className="flex justify-between gap-3">
-              <span className="text-text-light">{t("deposit")}</span>
-              <span className="font-medium text-dark">
-                {result.depositAmount.toLocaleString("tr-TR")} ₺
-              </span>
-            </div>
+            {result.depositAmount ? (
+              <div className="flex justify-between gap-3">
+                <span className="text-text-light">{t("deposit")}</span>
+                <span className="font-medium text-dark">
+                  {result.depositAmount.toLocaleString("tr-TR")} ₺
+                </span>
+              </div>
+            ) : null}
           </div>
 
           <div className="border-t border-border pt-5">

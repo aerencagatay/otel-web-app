@@ -7,7 +7,7 @@ import PageHero from "@/components/layout/page-hero";
 import JsonLd, { roomsJsonLd } from "@/components/seo/json-ld";
 import RoomGalleryLightbox from "@/components/rooms/room-gallery-lightbox";
 import { getRoomImages } from "@/lib/config/room-images";
-import { getLowestUpcomingPrice } from "@/lib/config/pricing";
+import { panelStartingPrices } from "@/lib/panel/client";
 import { approxEur, HOTEL } from "@/lib/config/hotel";
 import { ROOM_TYPE_MAP } from "@/lib/config/room-types";
 import { buildAlternates } from "@/i18n/seo";
@@ -66,10 +66,11 @@ export default async function RoomsPage({
     : routing.defaultLocale;
   const intlLocale = activeLocale === "en" ? "en-US" : "tr-TR";
 
-  // Fiyat etiketi her zaman pricing.ts'ten türetilir; tanımlı ay yoksa
-  // zarif fallback. EN tarafında yaklaşık EUR eklenir (EUR_RATE sabiti).
+  // Başlangıç fiyatı panelden (saatlik önbellek); panel erişilemezse ya da
+  // fiyat yoksa zarif fallback. EN tarafında yaklaşık EUR eklenir (EUR_RATE sabiti).
+  const startingPrices = await panelStartingPrices();
   function priceLabel(roomType: string): string {
-    const price = getLowestUpcomingPrice(roomType);
+    const price = startingPrices[roomType] ?? null;
     if (price == null) return tp("contactForPrice");
     const formatted = price.toLocaleString(intlLocale);
     return activeLocale === "en"
@@ -145,7 +146,7 @@ export default async function RoomsPage({
 
   return (
     <>
-      <JsonLd data={roomsJsonLd(activeLocale)} />
+      <JsonLd data={roomsJsonLd(activeLocale, startingPrices)} />
       <PageHero title={t("hero.title")} breadcrumb={t("hero.breadcrumb")} />
 
       {/* Giriş — §8.7: paragraflar ortalanmaz, sola hizalı ve 68ch sınırlı. */}
@@ -197,7 +198,7 @@ export default async function RoomsPage({
                         {room.name}
                       </Link>
                     </h3>
-                    {/* Fiyat pricing.ts'ten; elle yazılmaz. */}
+                    {/* Fiyat panelden; elle yazılmaz. */}
                     <p className="m-0 mb-5 text-[14px] font-medium text-sea">
                       {priceLabel(room.roomType)}
                     </p>

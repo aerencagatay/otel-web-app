@@ -113,7 +113,7 @@ export default function LocationSection() {
                 alt={t("mapAlt")}
                 width={600}
                 height={480}
-                className="w-full h-[480px] object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                className="w-full h-[480px] object-cover transition-transform duration-[var(--dur-panel)] ease-[var(--ease)] group-hover:scale-[1.03]"
               />
               <span className="absolute inset-0 bg-dark/0 group-hover:bg-dark/15 transition-colors" />
 

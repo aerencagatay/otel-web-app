@@ -184,7 +184,7 @@ export default function AvailabilitySearch({
       </div>
 
       {checkIn >= checkOut && checkIn && checkOut && (
-        <p className="text-red-700 text-[13px] mt-3 m-0">
+        <p className="field-error text-[13px] mt-3 m-0">
           {t("invalidDate")}
         </p>
       )}

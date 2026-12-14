@@ -5,7 +5,7 @@ import type { RoomResult } from "./booking-flow";
 import { useLocale, useTranslations } from "next-intl";
 import { BedDouble, Users, Sparkles } from "lucide-react";
 import { getRoomCoverImage } from "@/lib/config/room-images";
-import { calculateStayTotal } from "@/lib/config/pricing";
+import { nightCount } from "@/lib/utils/dates";
 import { approxEur } from "@/lib/config/hotel";
 
 interface Props {
@@ -23,9 +23,12 @@ export default function RoomCard({ room, checkIn, checkOut, onSelect }: Props) {
   const num = (n: number) => n.toLocaleString(intlLocale);
 
   const img = getRoomCoverImage(room.roomType);
-  const stay = calculateStayTotal(room.roomType, checkIn, checkOut);
+  // Toplam ve kapora panelin arama yanıtından gelir; sitede yeniden
+  // hesaplanmaz. Toplam yoksa (0/eksik) yalnızca kapora gösterilir.
+  const nights = nightCount(checkIn, checkOut);
+  const total = room.totalPrice > 0 ? room.totalPrice : null;
   const roomLabel = tr.has(room.roomType) ? tr(room.roomType) : room.label;
-  const depositAmount = stay.fromPrice ?? room.depositAmount;
+  const depositAmount = room.depositAmount;
 
   return (
     <article className="room-select-card group">
@@ -35,11 +38,16 @@ export default function RoomCard({ room, checkIn, checkOut, onSelect }: Props) {
           alt={roomLabel}
           width={560}
           height={420}
-          className="w-full h-full object-cover transition-transform duration-[650ms] ease-out group-hover:scale-[1.05]"
+          className="w-full h-full object-cover transition-transform duration-[var(--dur-panel)] ease-[var(--ease)] group-hover:scale-[1.02]"
         />
       </div>
       <div className="room-select-card__body">
-        <span className="room-select-card__tag room-select-card__tag--accent">
+        {/* "Müsait" durum rozeti — sinyal rengi olive-signal, animasyonsuz.
+            NOT: /api/availability yalnızca available > 0 olan odaları döner
+            (src/app/api/availability/route.ts filtresi), yani bu kart hiçbir zaman
+            "dolu" durumunu göstermez; dolu durumu booking-flow'daki
+            rooms.length === 0 dalında (flow.noRooms) temsil edilir. */}
+        <span className="room-select-card__tag room-select-card__tag--signal">
           {t("roomsAvailable", { count: room.available })}
         </span>
         <h3 className="font-heading text-xl md:text-2xl font-semibold text-dark m-0 mb-3 leading-snug tracking-tight">
@@ -61,22 +69,18 @@ export default function RoomCard({ room, checkIn, checkOut, onSelect }: Props) {
         </p>
       </div>
       <div className="room-select-card__aside">
-        {stay.total != null ? (
+        {total != null ? (
           <>
             <div className="text-[11px] uppercase tracking-[0.2em] text-text-light mb-1 font-semibold">
-              {t("totalNights", { nights: stay.nights })}
+              {t("totalNights", { nights })}
             </div>
             <div className="font-heading text-[1.65rem] md:text-[1.85rem] font-semibold text-dark mb-1 leading-none">
-              {num(stay.total)} <span className="text-base font-body font-semibold">₺</span>
+              {num(total)} <span className="text-base font-body font-semibold">₺</span>
             </div>
-            <div className="text-[12px] text-text-light mb-1">
-              {stay.uniform && stay.fromPrice != null
-                ? t("perNight", { price: num(stay.fromPrice) })
-                : t("vatIncluded")}
-            </div>
+            <div className="text-[12px] text-text-light mb-1">{t("vatIncluded")}</div>
             {locale === "en" && (
               <div className="text-[12px] text-text-light mb-3">
-                {t("approxEur", { amount: num(approxEur(stay.total)) })}
+                {t("approxEur", { amount: num(approxEur(total)) })}
               </div>
             )}
             <div className="text-[12px] text-text-light mb-4">

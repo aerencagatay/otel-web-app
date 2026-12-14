@@ -21,6 +21,12 @@ import {
   subscribeBookingContext,
 } from "@/lib/booking-context";
 
+/* globals.css'teki --ease / --ease-exit ile aynı eğriler. Çıkış girişten
+   kısadır (%75): ağır bir kapı yumuşak kapanır ama kapanırken oyalanmaz. */
+const EASE: [number, number, number, number] = [0.2, 0.7, 0.3, 1];
+const EASE_EXIT: [number, number, number, number] = [0.4, 0, 0.7, 0.4];
+
+
 const ROOM_TYPE_LABEL_KEY: Record<string, string> = {
   deluxe_sea_view: "deluxe_sea_view",
   traditional_room: "traditional_room",
@@ -108,8 +114,7 @@ export default function WhatsAppButton() {
       : t("contextMessage", { dates });
   }
 
-  const show =
-    !pathname?.startsWith("/admin") && consentResolved && !hiddenByScroll;
+  const show = consentResolved && !hiddenByScroll;
 
   return (
     <LazyMotion features={domAnimation} strict>
@@ -126,10 +131,13 @@ export default function WhatsAppButton() {
             className="fixed right-4 bottom-[calc(var(--sticky-cta-h)+env(safe-area-inset-bottom,0px)+12px)] z-[1002] grid h-12 w-12 place-items-center rounded-[3px] bg-ink text-white no-underline shadow-[var(--shadow-lift)] transition-colors hover:bg-sea hover:text-white lg:right-6 lg:bottom-6"
             initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+            exit={reduceMotion
+              ? { opacity: 0, transition: { duration: 0 } }
+              : { opacity: 0, y: 12, transition: { duration: 0.14, ease: EASE_EXIT } }
+            }
             transition={{
               duration: reduceMotion ? 0 : 0.18,
-              ease: [0.2, 0.7, 0.3, 1],
+              ease: EASE,
             }}
           >
             <MessageCircle size={22} strokeWidth={1.75} aria-hidden="true" />

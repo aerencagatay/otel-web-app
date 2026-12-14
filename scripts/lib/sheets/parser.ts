@@ -1,5 +1,5 @@
 import { getSheetsClient, getSheetId } from "./client";
-import { getRoomTypeBySheetLabel } from "../config/room-types";
+import { getRoomTypeBySheetLabel } from "../../../src/lib/config/room-types";
 
 export interface SheetCell {
   value: string;

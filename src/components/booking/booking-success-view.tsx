@@ -40,8 +40,8 @@ export default function BookingSuccessView() {
               </div>
             )}
 
-            <div className="text-left border border-amber-900/15 bg-amber-50/80 px-5 py-4 rounded-[var(--radius-sm)] mb-6">
-              <p className="text-[11px] tracking-[0.2em] uppercase font-semibold text-amber-900/80 m-0 mb-2">
+            <div className="text-left border border-stone-15 bg-stone-05 px-5 py-4 rounded-[var(--radius-sm)] mb-6">
+              <p className="text-[11px] tracking-[0.2em] uppercase font-semibold text-clay m-0 mb-2">
                 {t("confirmPendingLabel")}
               </p>
               <p className="text-[14px] text-text m-0 leading-relaxed">

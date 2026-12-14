@@ -11,6 +11,12 @@ import {
 } from "motion/react";
 import { Link } from "@/i18n/navigation";
 
+/* globals.css'teki --ease / --ease-exit ile aynı eğriler. Çıkış girişten
+   kısadır (%75): ağır bir kapı yumuşak kapanır ama kapanırken oyalanmaz. */
+const EASE: [number, number, number, number] = [0.2, 0.7, 0.3, 1];
+const EASE_EXIT: [number, number, number, number] = [0.4, 0, 0.7, 0.4];
+
+
 const STORAGE_KEY = "karadut-cookie-consent";
 /** Aynı sekme içinde karar değişimini duyuran olay adı (K3 istifi için). */
 const CONSENT_EVENT = "karadut:cookie-consent";
@@ -131,10 +137,13 @@ export default function CookieBanner() {
             /* Tek, sakin hareket: aşağıdan 16px kayarak belirir. */
             initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
+            exit={reduceMotion
+              ? { opacity: 0, transition: { duration: 0 } }
+              : { opacity: 0, y: 16, transition: { duration: 0.18, ease: EASE_EXIT } }
+            }
             transition={{
               duration: reduceMotion ? 0 : 0.24,
-              ease: [0.2, 0.7, 0.3, 1],
+              ease: EASE,
             }}
           >
             <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-3 sm:flex-row sm:items-center sm:gap-6">

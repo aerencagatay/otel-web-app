@@ -78,11 +78,24 @@
   --space-6: 24px;  --space-8: 32px;  --space-12: 48px; --space-16: 64px;
   --space-24: 96px; --space-32: 128px;
 
-  /* --- Hareket (§8.10) — tek easing, üç süre --- */
-  --ease: cubic-bezier(.2,.7,.3,1);
-  --dur-micro: 120ms;
-  --dur-sm: 180ms;
-  --dur-panel: 240ms;
+  /* --- Hareket (§8.10) — iki eğri, dört basamak + hero bütçesi ---
+     Kural: hareket yalnızca kullanıcı eylemine cevaptır. Kaydırma eylem
+     değildir. Overshoot yok: her iki eğride de y <= 1. */
+  --ease:      cubic-bezier(.2, .7, .3, 1);   /* varsayılan: giriş + hover */
+  --ease-exit: cubic-bezier(.4, 0,  .7, .4);  /* yalnızca çıkış; oyalanmaz */
+
+  --dur-micro: 120ms;  /* renk / kenar / opaklık; hover, :active, focus     */
+  --dur-sm:    180ms;  /* küçük öğe gir-çık; hata, tooltip, akordeon        */
+  --dur-panel: 240ms;  /* yüzeye bağlı panel; dropdown, sabit bar, modal    */
+  --dur-cover: 320ms;  /* YALNIZCA tam ekran yüzey; mobil menü, lightbox    */
+
+  /* Etkileşim ölçeğinin parçası DEĞİL: hero giriş sahnesinin bütçesi.
+     Sıradan bir bileşen bu değerlere uzanmaz (§8.10 "tek orkestre edilmiş an"). */
+  --dur-hero:      900ms;  /* sahnenin toplam kuyruğu */
+  --hero-fade:     350ms;  /* scrim + içerik ortak fade */
+  --hero-line:     400ms;  /* başlık satırı süresi */
+  --hero-line-gap: 400ms;  /* iki satır arası */
+  --hero-rise:     12px;   /* giriş mesafesi */
 
   /* Ölçülebilir sabitler: sabit katmanların çakışmaması için (bulgu K3).
      Mobilde alt bar + WhatsApp balonu bu değerlerden konumlanır. */
@@ -134,10 +147,6 @@ h1, h2, h3, .type-display, .type-section-title {
   }
 }
 
-a {
-  transition: all 0.25s ease;
-}
-
 img {
   max-width: 100%;
 }
@@ -158,6 +167,8 @@ img {
 /* Koyu bölümlerde katmanlar yer değiştirir. */
 .on-dark :focus-visible,
 .gallery-section :focus-visible,
+.hero-home :focus-visible,
+.cta-banner :focus-visible,
 footer :focus-visible {
   box-shadow:
     0 0 0 2px var(--color-ink),
@@ -353,7 +364,9 @@ footer :focus-visible {
   font-weight: 700;
   padding: 11px 22px;
   border-radius: var(--radius-pill);
-  transition: background 0.25s, border-color 0.25s, color 0.25s;
+  transition: background var(--dur-micro) var(--ease),
+              border-color var(--dur-micro) var(--ease),
+              color var(--dur-micro) var(--ease);
 }
 .nav-cta--on-dark {
   color: #fff;
@@ -389,6 +402,7 @@ footer :focus-visible {
   z-index: 1002;
   min-height: 42px;
 }
+.topbar a { transition: color var(--dur-micro) var(--ease); }
 .topbar a:hover { color: var(--color-gold) !important; }
 
 .header-nav {
@@ -401,7 +415,9 @@ footer :focus-visible {
 
 .navbar-base {
   padding: 22px 0;
-  transition: all 0.4s ease;
+  transition: background var(--dur-panel) var(--ease),
+              padding var(--dur-panel) var(--ease),
+              border-color var(--dur-panel) var(--ease);
   background: transparent;
 }
 
@@ -422,7 +438,7 @@ footer :focus-visible {
   position: relative;
   text-decoration: none;
   border-bottom: none;
-  transition: color 0.3s;
+  transition: color var(--dur-micro) var(--ease);
 }
 
 .navbar-scrolled .nav-link-custom {
@@ -434,15 +450,15 @@ footer :focus-visible {
   position: absolute;
   bottom: 0;
   left: 0;
-  width: 0;
+  width: 100%;
   height: 2px;
-  background: var(--color-gold);
-  transition: width 0.3s ease;
+  background: transparent;
+  transition: background-color var(--dur-micro) var(--ease);
 }
 
 .nav-link-custom:hover::after,
 .nav-link-active::after {
-  width: 100%;
+  background: var(--color-sea);
 }
 
 .navbar-brand-text {
@@ -452,7 +468,7 @@ footer :focus-visible {
   letter-spacing: 0.03em;
   color: #fff;
   line-height: 1.2;
-  transition: color 0.3s ease;
+  transition: color var(--dur-micro) var(--ease);
 }
 .navbar-scrolled .navbar-brand-text {
   color: var(--color-dark);
@@ -476,7 +492,7 @@ footer :focus-visible {
   padding-left: 20px;
   margin-left: 4px;
   border-left: 1px solid rgba(255, 255, 255, 0.28);
-  transition: color 0.3s, border-color 0.3s;
+  transition: color var(--dur-micro) var(--ease), border-color var(--dur-micro) var(--ease);
 }
 .nav-phone:hover { color: #fff; }
 .navbar-scrolled .nav-phone {
@@ -502,25 +518,11 @@ footer :focus-visible {
   .nav-phone:hover { color: var(--color-gold-dark); }
 }
 
-/* ===== MOTION ===== */
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-fade-up {
-  animation: fade-up 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.animate-fade-up-delay-1 { animation-delay: 0.12s; }
-.animate-fade-up-delay-2 { animation-delay: 0.24s; }
-.animate-fade-up-delay-3 { animation-delay: 0.36s; }
+/* ===== MOTION =====
+   Genel amaçlı ".animate-fade-up" giriş sınıfı kaldırıldı: böyle bir sınıf
+   var olduğu sürece kaçınılmaz olarak her bölüme dağılır ve "tek orkestre
+   edilmiş an" kuralını (§8.10) ihlal eder. Sayfada giriş animasyonu
+   YALNIZCA hero'ya aittir — bkz. aşağıdaki .hero-line / hero-scrim-in. */
 
 /* ===== HERO HOME (cinematic) ===== */
 /* §8.11: hero metni ortadan SOLA alındı. İki gerekçe: (1) videonun içine
@@ -643,7 +645,7 @@ footer :focus-visible {
       rgba(29, 27, 24, 0.88) 100%);
   pointer-events: none;
   /* Tek orkestre edilmiş an (§8.10): scrim 0-350ms'de açılır. */
-  animation: hero-scrim-in 350ms var(--ease) both;
+  animation: hero-scrim-in var(--hero-fade) var(--ease) both;
 }
 /* Mobilde metin tam genişliği kullandığı için yönlü gradyan yerine
    düz koyu bir taban gerekir. */
@@ -687,7 +689,7 @@ footer :focus-visible {
   /* Başlık dışındaki her şey (etiket, lede, CTA'lar, telefon) scrim'le
      AYNI 350ms'lik tek fade'i paylaşır — ayrı bir "an" değil. Eskiden
      her biri 0.85s'lik ayrı animasyonlarla 1.2s'ye yayılıyordu. */
-  animation: hero-scrim-in 350ms var(--ease) both;
+  animation: hero-scrim-in var(--hero-fade) var(--ease) both;
 }
 @media (min-width: 1024px) {
   /* Masaüstünde metin bloğu kapsayıcının sol sütununda kalır — sağ taraf
@@ -701,10 +703,10 @@ footer :focus-visible {
    12px yukarı. Toplam 900ms'de sahne durur (§8.10). */
 .hero-line {
   display: block;
-  animation: hero-line-in 400ms var(--ease) both;
+  animation: hero-line-in var(--hero-line) var(--ease) both;
 }
 .hero-line-1 { animation-delay: 100ms; }
-.hero-line-2 { animation-delay: 500ms; }
+.hero-line-2 { animation-delay: calc(100ms + var(--hero-line-gap)); }
 
 /* Kutulu, 0.42em harf aralıklı BÜYÜK HARF rozet bırakıldı (§8.4 / Y5):
    bu kalıp üretilmiş sayfaların en yaygın işareti. Yerine konumu tek bir
@@ -845,11 +847,10 @@ footer :focus-visible {
   letter-spacing: 0.12em;
   font-weight: 700;
   white-space: nowrap;
-  transition: background 0.25s, transform 0.2s;
+  transition: background var(--dur-micro) var(--ease);
 }
 .hero-booking-bar__submit:hover {
   background: var(--color-gold-dark);
-  transform: translateY(-1px);
 }
 @media (max-width: 1023px) {
   .hero-booking-bar {
@@ -892,7 +893,7 @@ footer :focus-visible {
 }
 
 @keyframes hero-line-in {
-  from { opacity: 0; transform: translateY(12px); }
+  from { opacity: 0; transform: translateY(var(--hero-rise)); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
@@ -932,14 +933,22 @@ footer :focus-visible {
   padding: 40px 20px;
   border: 1px solid transparent;
   border-radius: var(--radius-md);
-  transition: all 0.32s;
+  transition: border-color var(--dur-micro) var(--ease);
   background: #fff;
 }
-.amenity-card:hover {
-  border-color: var(--color-border);
-  box-shadow: var(--shadow-soft);
-  transform: translateY(-6px);
+/* Dokunmatikte hover tap sonrası yapışır; aynı sinyal :active ile verilir. */
+@media (hover: hover) and (pointer: fine) {
+  .amenity-card:hover {
+    border-color: var(--color-border);
+  }
+  .amenity-card:hover .amenity-icon { background: var(--color-gold); }
+  .amenity-card:hover .amenity-icon svg { color: #fff; }
 }
+.amenity-card:active {
+  border-color: var(--color-border);
+}
+.amenity-card:active .amenity-icon { background: var(--color-gold); }
+.amenity-card:active .amenity-icon svg { color: #fff; }
 
 .amenity-icon {
   width: 72px;
@@ -950,10 +959,8 @@ footer :focus-visible {
   align-items: center;
   justify-content: center;
   margin: 0 auto 20px;
-  transition: all 0.3s;
+  transition: background var(--dur-micro) var(--ease);
 }
-.amenity-card:hover .amenity-icon { background: var(--color-gold); }
-.amenity-card:hover .amenity-icon svg { color: #fff; }
 
 /* ===== CTA BANNER — solid Ege blue field, no photo/overlay ===== */
 .cta-banner {
@@ -971,7 +978,7 @@ footer :focus-visible {
   display: inline-block;
   margin: 16px 0 36px;
   letter-spacing: 2px;
-  transition: opacity 0.2s;
+  transition: opacity var(--dur-micro) var(--ease);
 }
 .phone-display:hover { opacity: 0.82; color: var(--color-gold); }
 
@@ -1030,9 +1037,8 @@ footer :focus-visible {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.55s ease;
+  transition: transform var(--dur-panel) var(--ease);
 }
-.gallery-item:hover img { transform: scale(1.1); }
 
 .gallery-overlay {
   position: absolute;
@@ -1043,9 +1049,17 @@ footer :focus-visible {
   justify-content: flex-start;
   padding: 1.25rem 1.35rem;
   opacity: 0;
-  transition: opacity 0.4s ease;
+  transition: opacity var(--dur-panel) var(--ease);
 }
-.gallery-item:hover .gallery-overlay { opacity: 1; }
+
+/* Hover yalnızca gerçek fare imleci olan cihazlarda (§8.10 Görev 10):
+   dokunmatikte hover kalıcı "yapışma" yaratır. Dokunmatik karşılığı aynı
+   sinyali :active ile verir. */
+@media (hover: hover) and (pointer: fine) {
+  .gallery-item:hover img { transform: scale(1.03); }
+  .gallery-item:hover .gallery-overlay { opacity: .75; }
+}
+.gallery-item:active .gallery-overlay { opacity: .75; }
 
 .gallery-overlay__title {
   font-family: var(--font-heading);
@@ -1151,13 +1165,18 @@ footer :focus-visible {
   border: 1px solid var(--color-border);
   overflow: hidden;
   margin-bottom: 32px;
-  transition: border-color 0.35s, transform 0.35s;
+  transition: border-color var(--dur-micro) var(--ease);
   background: #fff;
   border-radius: var(--radius-md);
 }
-.room-list-card:hover {
+/* Dokunmatikte hover tap sonrası yapışır; aynı sinyal :active ile verilir. */
+@media (hover: hover) and (pointer: fine) {
+  .room-list-card:hover {
+    border-color: var(--color-gold);
+  }
+}
+.room-list-card:active {
   border-color: var(--color-gold);
-  transform: translateY(-2px);
 }
 
 /* ===== AMENITY TAG ===== */
@@ -1174,7 +1193,9 @@ footer :focus-visible {
   color: var(--color-dark);
   font-weight: 500;
   margin: 5px;
-  transition: border-color 0.25s, color 0.25s, background 0.25s;
+  transition: border-color var(--dur-micro) var(--ease),
+              color var(--dur-micro) var(--ease),
+              background var(--dur-micro) var(--ease);
 }
 .amenity-tag:hover {
   background: var(--color-ivory);
@@ -1208,7 +1229,7 @@ footer :focus-visible {
   display: block;
   margin: 20px 0 10px;
   letter-spacing: 2px;
-  transition: opacity 0.2s;
+  transition: opacity var(--dur-micro) var(--ease);
   line-height: 1;
 }
 .phone-big:hover { opacity: 0.8; color: var(--color-gold); }
@@ -1218,12 +1239,17 @@ footer :focus-visible {
   padding: 40px 24px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  transition: border-color 0.3s, transform 0.3s;
+  transition: border-color var(--dur-micro) var(--ease);
   height: 100%;
 }
-.step-card:hover {
+/* Dokunmatikte hover tap sonrası yapışır; aynı sinyal :active ile verilir. */
+@media (hover: hover) and (pointer: fine) {
+  .step-card:hover {
+    border-color: var(--color-gold);
+  }
+}
+.step-card:active {
   border-color: var(--color-gold);
-  transform: translateY(-4px);
 }
 
 .step-number {
@@ -1261,13 +1287,22 @@ footer :focus-visible {
   padding: 44px 24px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  transition: border-color 0.3s, transform 0.3s;
+  transition: border-color var(--dur-micro) var(--ease);
   height: 100%;
 }
-.contact-info-card:hover {
-  border-color: var(--color-gold);
-  transform: translateY(-4px);
+/* Dokunmatikte hover tap sonrası yapışır; aynı sinyal :active ile verilir. */
+@media (hover: hover) and (pointer: fine) {
+  .contact-info-card:hover {
+    border-color: var(--color-gold);
+  }
+  .contact-info-card:hover .contact-icon { background: var(--color-gold); }
+  .contact-info-card:hover .contact-icon svg { color: #fff; }
 }
+.contact-info-card:active {
+  border-color: var(--color-gold);
+}
+.contact-info-card:active .contact-icon { background: var(--color-gold); }
+.contact-info-card:active .contact-icon svg { color: #fff; }
 
 .contact-icon {
   width: 68px;
@@ -1278,10 +1313,8 @@ footer :focus-visible {
   align-items: center;
   justify-content: center;
   margin: 0 auto 18px;
-  transition: all 0.3s;
+  transition: background var(--dur-micro) var(--ease);
 }
-.contact-info-card:hover .contact-icon { background: var(--color-gold); }
-.contact-info-card:hover .contact-icon svg { color: #fff; }
 
 /* Form */
 .form-field {
@@ -1294,7 +1327,9 @@ footer :focus-visible {
   font-size: 14px;
   color: var(--color-dark);
   font-family: var(--font-body);
-  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  transition: border-color var(--dur-micro) var(--ease),
+              box-shadow var(--dur-micro) var(--ease),
+              background var(--dur-micro) var(--ease);
   width: 100%;
   outline: none;
   background: #faf9f6;
@@ -1362,11 +1397,10 @@ footer :focus-visible {
   z-index: 1003;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  transition: background 0.25s, transform 0.2s;
+  transition: background var(--dur-micro) var(--ease);
 }
 .ambient-toggle:hover {
   background: var(--color-gold-dark);
-  transform: translateY(-2px);
 }
 /* Mobilde sabit rezervasyon barının ÜSTÜNE alınır; solda kalır (sağda
    WhatsApp ve back-to-top var). Yükseklik artık --sticky-cta-h
@@ -1403,7 +1437,9 @@ footer :focus-visible {
   cursor: pointer;
   opacity: 0;
   visibility: hidden;
-  transition: all 0.35s;
+  transition: opacity var(--dur-panel) var(--ease),
+              visibility var(--dur-panel) var(--ease),
+              background var(--dur-panel) var(--ease);
   z-index: 1003;
   text-decoration: none;
   font-size: 17px;
@@ -1413,7 +1449,6 @@ footer :focus-visible {
 .back-to-top:hover {
   background: var(--color-gold-dark);
   color: #fff;
-  transform: translateY(-4px);
 }
 
 /* ===== RATING BADGE ===== */
@@ -1555,11 +1590,17 @@ footer :focus-visible {
   background: #fff;
   border: 1px solid var(--color-border);
   padding: clamp(28px, 4vw, 40px);
-  transition: border-color 0.35s;
+  transition: border-color var(--dur-micro) var(--ease);
   border-radius: var(--radius-md);
   position: relative;
 }
-.booking-card:hover {
+/* Dokunmatikte hover tap sonrası yapışır; aynı sinyal :active ile verilir. */
+@media (hover: hover) and (pointer: fine) {
+  .booking-card:hover {
+    border-color: var(--color-gold-light);
+  }
+}
+.booking-card:active {
   border-color: var(--color-gold-light);
 }
 
@@ -1606,7 +1647,9 @@ footer :focus-visible {
   border: 2px solid var(--color-border);
   background: var(--color-ivory);
   color: var(--color-text-light);
-  transition: all 0.25s ease;
+  transition: background var(--dur-sm) var(--ease),
+              border-color var(--dur-sm) var(--ease),
+              color var(--dur-sm) var(--ease);
 }
 .booking-progress-step--active::before {
   background: var(--color-dark);
@@ -1695,11 +1738,16 @@ footer :focus-visible {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   overflow: hidden;
-  transition: border-color 0.3s, transform 0.35s;
+  transition: border-color var(--dur-micro) var(--ease);
 }
-.room-select-card:hover {
+/* Dokunmatikte hover tap sonrası yapışır; aynı sinyal :active ile verilir. */
+@media (hover: hover) and (pointer: fine) {
+  .room-select-card:hover {
+    border-color: var(--color-gold);
+  }
+}
+.room-select-card:active {
   border-color: var(--color-gold);
-  transform: translateY(-2px);
 }
 .room-select-card__media {
   position: relative;
@@ -1747,6 +1795,13 @@ footer :focus-visible {
   background: var(--color-dark);
   color: #fff;
   border-color: var(--color-dark);
+}
+/* Durum sinyali: müsaitlik. Sinyal renkleri YALNIZCA durum bildirir,
+   dekorasyon değildir. Geçiş animasyonu yok — durum anında değişir. */
+.room-select-card__tag--signal {
+  background: color-mix(in srgb, var(--color-olive-signal) 10%, transparent);
+  color: var(--color-olive-signal);
+  border-color: color-mix(in srgb, var(--color-olive-signal) 25%, transparent);
 }
 .room-select-card__media img {
   width: 100%;
@@ -1818,12 +1873,11 @@ footer :focus-visible {
   text-transform: uppercase;
   font-weight: 700;
   text-decoration: none;
-  transition: background 0.2s, transform 0.2s;
+  transition: background-color var(--dur-micro) var(--ease);
 }
 .sticky-book-cta__btn:hover {
   background: var(--color-gold-dark);
   color: #fff !important;
-  transform: translateY(-1px);
 }
 
 /* Room detail page (Task 05) */
@@ -1836,11 +1890,16 @@ footer :focus-visible {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   overflow: hidden;
-  transition: border-color 0.3s, transform 0.3s;
+  transition: border-color var(--dur-micro) var(--ease);
 }
-.similar-room-card:hover {
+/* Dokunmatikte hover tap sonrası yapışır; aynı sinyal :active ile verilir. */
+@media (hover: hover) and (pointer: fine) {
+  .similar-room-card:hover {
+    border-color: var(--color-gold);
+  }
+}
+.similar-room-card:active {
   border-color: var(--color-gold);
-  transform: translateY(-3px);
 }
 
 /* Alternative-date suggestion chips (Task 05) */
@@ -1856,7 +1915,8 @@ footer :focus-visible {
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s, color 0.2s;
+  transition: background-color var(--dur-micro) var(--ease),
+              color var(--dur-micro) var(--ease);
 }
 .date-alternative-chip:hover {
   background: var(--color-gold);
@@ -1875,6 +1935,28 @@ footer :focus-visible {
   background: var(--color-warm);
 }
 
+/* Satır içi form hatası — 180ms, opacity + 4px AŞAĞI. Hata, ait olduğu
+   alandan aşağı doğru çıkar. Titreme/shake YOK: §8.2 "sakin, kendinden
+   emin". Renk --color-clay; kırmızı tonu bu palette hiç yok. */
+@keyframes field-error-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.field-error {
+  color: var(--color-clay);
+  animation: field-error-in var(--dur-sm) var(--ease) both;
+}
+
+/* Müsaitlik beklerken: PARILTISIZ skeleton. Parıltı sonsuz döngüdür
+   (§8.10 yasak listesi). Burada cevabın ŞEKLİ biliniyor (N oda kartı),
+   dolayısıyla spinner değil skeleton doğru sinyal: düzeni korur, CLS
+   üretmez ve reduced-motion'da donmaz. */
+.skeleton-row {
+  background: var(--color-stone-05);
+  border: 1px solid var(--color-stone-15);
+  border-radius: var(--radius-md);
+}
+
 /* ===== ADMIN ===== */
 .admin-sidebar {
   background: var(--color-dark);
@@ -1886,7 +1968,7 @@ footer :focus-visible {
   background: #fff;
   border: 1px solid var(--color-border);
   padding: 24px;
-  transition: all 0.3s;
+  transition: border-color var(--dur-micro) var(--ease);
 }
 
 /* Admin status chips — clear, print-friendly semantics */
