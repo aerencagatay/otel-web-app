@@ -23,6 +23,10 @@ export interface PanelExport {
     notes: string;
     locale: string;
     createdAt: string;
+    /** Eski sistemin gecelik ucreti (tam TL); bozuksa 0. Panel referans tutari bundan hesaplar. */
+    depositAmount: number;
+    /** Gece sayisi; log'daki bozuksa tarihlerden. */
+    nights: number;
   }[];
   occupied: { date: string; roomLabel: string; text: string }[];
   prices: Record<string, Record<string, number>>;
@@ -33,6 +37,12 @@ export interface BuildPanelExportInput {
   logs: ReservationLog[];
   pricing: Record<string, Record<string, number>>;
   exportedAt: string;
+}
+
+function nightsOf(checkIn: string, checkOut: string): number {
+  const ms = Date.parse(`${checkOut}T00:00:00Z`) - Date.parse(`${checkIn}T00:00:00Z`);
+  const n = Math.round(ms / 86_400_000);
+  return Number.isFinite(n) ? n : 0;
 }
 
 /** Saf donusum: Sheets I/O yok. */
@@ -75,6 +85,14 @@ export function buildPanelExport(input: BuildPanelExportInput): PanelExport {
       notes: l.notes ?? "",
       locale: l.locale || "tr",
       createdAt: l.createdAt,
+      depositAmount:
+        Number.isFinite(Number(l.depositAmount)) && Number(l.depositAmount) >= 0
+          ? Number(l.depositAmount)
+          : 0,
+      nights:
+        Number.isInteger(Number(l.nights)) && Number(l.nights) >= 1
+          ? Number(l.nights)
+          : nightsOf(l.checkIn, l.checkOut),
     })),
     occupied,
     prices: input.pricing,

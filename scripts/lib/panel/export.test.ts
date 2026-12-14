@@ -95,7 +95,15 @@ describe("buildPanelExport", () => {
       notes: "",
       locale: "tr",
       createdAt: "2026-06-01T10:00:00Z",
+      depositAmount: 9500,
+      nights: 2,
     });
+  });
+
+  it("normalizes a broken deposit to 0 and derives nights from dates", () => {
+    const broken = { ...log, depositAmount: Number.NaN, nights: 0 };
+    const out = buildPanelExport({ months: [], logs: [broken], pricing: {}, exportedAt: "x" });
+    expect(out.logs[0]).toMatchObject({ depositAmount: 0, nights: 2 });
   });
 
   it("dedupes rooms by label and skips unmapped ones", () => {
