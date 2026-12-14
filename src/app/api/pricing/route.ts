@@ -35,7 +35,15 @@ export async function GET(request: NextRequest) {
   const roomType =
     roomTypeParam && ROOM_TYPE_MAP[roomTypeParam] ? roomTypeParam : undefined;
 
-  const result = await panelRates(roomType, months);
+  let result;
+  try {
+    result = await panelRates(roomType, months);
+  } catch {
+    return NextResponse.json(
+      { error: "serviceUnavailable" },
+      { status: 503, headers: { "Cache-Control": "no-store" } }
+    );
+  }
 
   if (!result.ok) {
     const status = result.status === 400 ? 400 : result.status === 429 ? 429 : 503;

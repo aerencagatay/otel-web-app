@@ -1,3 +1,5 @@
+import "server-only";
+
 /**
  * Panel HTTP API istemcisi (yalnızca sunucu tarafı: route handler'lar ve
  * sunucu bileşenleri). İstemci bileşenleri bu dosyayı import ETMEZ —
@@ -55,11 +57,6 @@ async function request<T>(
     return { ...UNAVAILABLE };
   }
 
-  const url = new URL(`${baseUrl()}${path}`);
-  for (const [k, v] of Object.entries(options.query ?? {})) {
-    if (v !== undefined && v !== "") url.searchParams.set(k, v);
-  }
-
   const headers: Record<string, string> = {
     Authorization: `Bearer ${process.env.PANEL_API_KEY}`,
     Accept: "application/json",
@@ -68,6 +65,10 @@ async function request<T>(
 
   let res: Response;
   try {
+    const url = new URL(`${baseUrl()}${path}`);
+    for (const [k, v] of Object.entries(options.query ?? {})) {
+      if (v !== undefined && v !== "") url.searchParams.set(k, v);
+    }
     res = await fetch(url, {
       method,
       headers,
