@@ -27,7 +27,7 @@ const TURKISH_MONTH_NAMES = [
   "Aralık",
 ];
 
-function monthToTabName(yearMonth: string): string {
+export function monthToTabName(yearMonth: string): string {
   const [year, month] = yearMonth.split("-").map(Number);
   return `${TURKISH_MONTH_NAMES[month]} ${year}`;
 }
