@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { availabilitySchema } from "@/lib/utils/validation";
 import { panelSearch } from "@/lib/panel/client";
 import { isPastDate } from "@/lib/utils/dates";
+import { isStayInSeason } from "@/lib/config/season";
 import {
   getClientIp,
   availabilityLimiter,
@@ -46,6 +47,11 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    // Sezon dışı (1 Ekim – 30 Nisan) geceler rezerve edilemez.
+    if (!isStayInSeason(checkIn, checkOut)) {
+      return NextResponse.json({ error: "seasonClosed" }, { status: 400 });
+    }
+
     // Müsaitlik, fiyat (totalPrice) ve kapora panelden gelir; alternatif
     // tarih önerileri de (oda yoksa) panel yanıtında bulunur.
     const result = await panelSearch({ checkIn, checkOut, adults, children, roomType });
@@ -71,7 +77,11 @@ export async function GET(request: NextRequest) {
     const rooms = result.data.rooms.filter((room) => room.available > 0);
 
     if (rooms.length === 0) {
-      return NextResponse.json({ rooms, alternatives: result.data.alternatives ?? [] });
+      // Panel sezonu bilmez: sezon dışına taşan öneriler elenir.
+      const alternatives = (result.data.alternatives ?? []).filter((a) =>
+        isStayInSeason(a.checkIn, a.checkOut)
+      );
+      return NextResponse.json({ rooms, alternatives });
     }
 
     return NextResponse.json({ rooms });

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { NextRequest } from "next/server";
 import tr from "../../../../messages/tr.json";
 import en from "../../../../messages/en.json";
@@ -18,20 +18,14 @@ vi.mock("@/lib/monitoring", () => ({ reportServerError: async () => {} }));
 
 import { POST } from "./route";
 
-function isoInDays(days: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() + days);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
-function req(): NextRequest {
+function req(checkIn = "2027-06-10", checkOut = "2027-06-12"): NextRequest {
   return new NextRequest("http://site.test/api/reservations", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       roomType: "deluxe_sea_view",
-      checkIn: isoInDays(10),
-      checkOut: isoInDays(12),
+      checkIn,
+      checkOut,
       adults: 2,
       children: 0,
       firstName: "Ayse",
@@ -44,9 +38,21 @@ function req(): NextRequest {
 }
 
 beforeEach(() => {
+  vi.useFakeTimers({ now: new Date("2027-03-01T09:00:00Z"), toFake: ["Date"] });
   panelCreateBooking.mockReset();
   send.mockClear();
   vi.spyOn(console, "error").mockImplementation(() => {});
+});
+
+afterEach(() => vi.useRealTimers());
+
+describe("POST /api/reservations season rule", () => {
+  it("rejects nights outside the season without creating a booking", async () => {
+    const res = await POST(req("2027-09-30", "2027-10-02"));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "seasonClosed" });
+    expect(panelCreateBooking).not.toHaveBeenCalled();
+  });
 });
 
 describe("POST /api/reservations panel error mapping", () => {
