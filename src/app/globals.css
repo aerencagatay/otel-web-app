@@ -154,7 +154,7 @@ img {
 /* Quiet, consistent keyboard focus ring across the site. Components that set
    their own outline/box-shadow focus treatment (e.g. .form-input) override
    this by source order further down the file. */
-/* Bulgu Y7: tek renkli outline koyu zeminlerde (hero videosu, footer, koyu
+/* Bulgu Y7: tek renkli outline koyu zeminlerde (hero fotoğrafı, footer, koyu
    CTA bandı) görünmüyordu. İki katmanlı halka her zeminde okunur: içte
    mürekkep, dışta badana. */
 :focus-visible {
@@ -501,21 +501,10 @@ footer :focus-visible {
 }
 .navbar-scrolled .nav-phone:hover { color: var(--color-gold-dark); }
 
-/* Mobile menu: nav-phone renders inside the stacked link list, not beside
-   the desktop bar — drop the divider/indent so it matches sibling links. */
-@media (max-width: 1023px) {
-  .nav-phone {
-    display: block;
-    color: var(--color-dark);
-    font-size: 11.5px;
-    letter-spacing: 1.8px;
-    text-transform: uppercase;
-    font-weight: 700;
-    border-left: none;
-    padding-left: 0;
-    margin-left: 0;
-  }
-  .nav-phone:hover { color: var(--color-gold-dark); }
+/* Dar masaüstünde (1024-1279px) menü satırı taşıyor ve Rezervasyon düğmesi
+   ekranın dışında kalıyordu; telefon orada gizlenir. */
+@media (max-width: 1279px) {
+  .nav-phone { display: none; }
 }
 
 /* ===== MOTION =====
@@ -525,10 +514,8 @@ footer :focus-visible {
    YALNIZCA hero'ya aittir — bkz. aşağıdaki .hero-line / hero-scrim-in. */
 
 /* ===== HERO HOME (cinematic) ===== */
-/* §8.11: hero metni ortadan SOLA alındı. İki gerekçe: (1) videonun içine
-   gömülü pazarlama yazısı kadrajın ortasında duruyor ve site başlığıyla
-   çakışıyordu (bulgu K4); (2) sola hizalı blok, yönlü bir scrim'le
-   kontrastı deterministik hale getirmeyi mümkün kılıyor (bulgu K2).
+/* §8.11: hero metni SOLA hizalı: yönlü scrim ancak böyle kontrastı
+   garanti eder ve fotoğrafın sağ tarafı açık kalır (bulgu K2).
    Mobilde tam yükseklik yerine 88svh: alttan bir sonraki bölümden şerit
    görünsün ki kaydırma daveti oluşsun. */
 .hero-home {
@@ -548,101 +535,44 @@ footer :focus-visible {
 @media (min-width: 768px) {
   .hero-home { min-height: 100svh; }
 }
-/* Tam ekran zemin fotoğrafı (LCP elementi). Sınıf adı `.hero-video` idi ve
-   poster ile <video> AYNI sınıfı paylaşıyordu; aşağıdaki reduced-motion
-   kuralı ikisini birden gizlediği için hareket azaltma tercihi olan
-   kullanıcılar optimize posteri hiç görmüyordu. Poster artık `.hero-media`. */
+/* Tam ekran zemin fotoğrafı (LCP elementi), bkz. hero-photo.tsx. */
 .hero-media {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* Kaynak 1920x1280 (3:2). Eski `70% center` yatay ekranda hiçbir şey
-     yapmıyordu (viewport kaynaktan geniş olduğu için yatay taşma yok) ama
-     iPad portre / dar laptopta kadrajı sağdaki zeytin gövdesine kaydırıp
-     koyu çerçeve dışında bırakıyordu. Mobil için ayrı kadrajlı dosya var. */
+  /* Kaynak 3:2. Ortalı kadraj iPad portre / dar laptopta da koyu çerçevede
+     tutar. Mobil için ayrı kadrajlı dosya var. */
   object-position: 50% 50%;
   z-index: 0;
   pointer-events: none;
 }
 
-/* PENCERE (bulgu Y1/K4) — taş duvara açılmış bir boşluk gibi okunmalı.
-   Elde yatay master yok: üç klip de 720x1280 dikey ve gömülü yazılı.
-   Tam ekran yerine 7:8'lik küçük bir kadrajda gösterilince kaynak DPR2'de
-   0.89x KÜÇÜLTÜLÜYOR — bugünkü 2x büyütmenin tersi, görüntü ilk kez net.
-
-   z-index 1: scrim'in (z 2) ALTINDA. Böylece scrim'in sağ kuyruğu (~0.15)
-   pencerenin de üstünden geçer ve pencere yüzen bir UI kartı değil, aynı
-   duvarın parçası gibi durur. Gölge yok — gölge yalnızca gerçekten yüzen
-   öğelerde (§8.8), bu sahnede tek yüzen öğe arama kartı. */
-.hero-window {
-  position: absolute;
-  z-index: 1;
-  display: block;
-  width: 248px;
-  aspect-ratio: 720 / 820;
-  object-fit: cover;
-  /* Kesme taş radius (§8.8) + saç çizgisi. Cam/parlama efekti yok. */
-  border-radius: var(--radius-xs);
-  border: 1px solid rgba(250, 250, 248, 0.28);
-  pointer-events: none;
-  /* Sağ kenar 1120px kapsayıcıyla hizalı; dikeyde GÖĞE oturur.
-     Ölçüldü: 1440x900'de koyun kavisi y=400'de başlıyor. Pencere 248px
-     genişlikte 282px yüksek, y=117..399 — kıyı şeridine DEĞMİYOR.
-     İlk denemede 320px / 24vh idi ve koyun sağ üçte birini örtüyordu:
-     fotoğrafın ödülünü kapatan bir detay, detay olmaktan çıkar. */
-  top: clamp(96px, 13vh, 132px);
-  right: max(clamp(16px, 4vw, 48px), calc((100% - 1120px) / 2));
-}
-@media (max-width: 1279px) {
-  .hero-window { width: 216px; }
-}
-/* <1024px hiç render EDİLMEZ (hero-video.tsx), bu yalnızca güvenlik ağı. */
-@media (max-width: 1023px) {
-  .hero-window { display: none; }
-}
-
-/* BULGU K2 — DETERMİNİSTİK SCRIM
-   Eski overlay, alt başlığın bulunduğu yükseklikte yalnızca
-   rgba(26,28,24,0.25) veriyordu; video karesi parlak bir yeşilliğe
-   geldiğinde ölçülen kontrast 1.41'e (mobilde 1.27) düşüyordu — AA için
-   4.5 gerekiyor. Kontrastın video karesine bağlı olması sorunun kendisi:
-   "bazen okunuyor" kabul edilebilir bir durum değil.
-
-   Çözüm iki katmanlı: (1) SOLDAN yönlü koyu gradyan — metin bloğunun
-   yaşadığı sol %45'i her karede garanti altına alır; (2) alttan gelen
-   dikey gradyan, hızlı arama kartına geçişi yumuşatır. Değerler video
-   içeriğinden bağımsızdır. */
-/* ÖLÇÜM: beyaz metin için 4.5:1, zemin luminansı <= 0.183 demek. Metin
-   alanındaki EN PARLAK olası piksel gökyüzü (L ~ 0.62) — bu da --ink
-   üstünden en az 0.72 alfa gerektiriyor.
-
-   Eski duraklarla x=%45'te birleşik alfa 0.640 -> L 0.230 -> 3.75:1 (KALIYOR).
-   Yeni duraklarla                        0.769 -> L 0.152 -> 5.2:1  (geçiyor).
-   Metin sütunu 46rem'den 38rem'e daraltıldığı için lede (46ch) %45'i,
-   display tip de %53'ü aşmıyor; %53'te 4.3:1 — büyük metin AA eşiği 3:1.
-
-   Renk rgba(20,19,17) idi: bu palette OLMAYAN dördüncü koyu ton (Y3).
-   --ink #1d1b18 = rgb(29,27,24). */
+/* BULGU K2: METİN SCRIM'İ
+   İki katman: soldan gelen gradyan metin sütununu, dikey gradyan navbar ile
+   alt kenarı koyultur; fotoğrafın sağ tarafı açık kalır. Duraklar
+   hero-koy-v1.jpg'ye göre ayarlıdır: fotoğraf değişirse metin kontrastı
+   yeniden ölçülmeli (AA için en az 4.5:1).
+   Renk --ink #1d1b18 = rgb(29,27,24). */
 .hero-home::before {
   content: '';
   position: absolute;
   inset: 0;
-  /* z 1 -> 2: pencerenin (z 1) üstünde, içeriğin (z 3) altında. */
+  /* Fotoğrafın (z 0) üstünde, içeriğin (z 3) altında. */
   z-index: 2;
   background:
     linear-gradient(100deg,
-      rgba(29, 27, 24, 0.88) 0%,
-      rgba(29, 27, 24, 0.80) 30%,
-      rgba(29, 27, 24, 0.66) 50%,
-      rgba(29, 27, 24, 0.24) 72%,
-      transparent 90%),
+      rgba(29, 27, 24, 0.74) 0%,
+      rgba(29, 27, 24, 0.62) 28%,
+      rgba(29, 27, 24, 0.30) 48%,
+      transparent 66%),
     linear-gradient(180deg,
-      rgba(29, 27, 24, 0.55) 0%,
-      rgba(29, 27, 24, 0.15) 30%,
-      rgba(29, 27, 24, 0.30) 62%,
-      rgba(29, 27, 24, 0.88) 100%);
+      rgba(29, 27, 24, 0.64) 0%,
+      rgba(29, 27, 24, 0.58) 9%,
+      transparent 32%,
+      transparent 60%,
+      rgba(29, 27, 24, 0.55) 100%);
   pointer-events: none;
   /* Tek orkestre edilmiş an (§8.10): scrim 0-350ms'de açılır. */
   animation: hero-scrim-in var(--hero-fade) var(--ease) both;
@@ -668,9 +598,7 @@ footer :focus-visible {
   }
 }
 
-/* Hareket azaltma: video hiç inmez (hero-video.tsx erken çıkar), pencere
-   kendi durağan karesini gösterir. Poster ARTIK GİZLENMİYOR — eskiden
-   `.hero-video` sınıfını paylaştığı için o da yok oluyordu. */
+/* Hareket azaltma: açılış animasyonu yok, fotoğraf olduğu gibi durur. */
 @media (prefers-reduced-motion: reduce) {
   .hero-home::before,
   .hero-line { animation: none; }
@@ -693,7 +621,7 @@ footer :focus-visible {
 }
 @media (min-width: 1024px) {
   /* Masaüstünde metin bloğu kapsayıcının sol sütununda kalır — sağ taraf
-     fotoğrafın kompozisyonuna (koy kavisi) ve pencereye bırakılır.
+     fotoğrafın kompozisyonuna (koy kavisi) bırakılır.
      46rem -> 38rem: 46rem 1440px'te viewport'un %62'sine uzanıyordu; orada
      scrim 0.72 tabanının altına düşüyor VE koyun kavisinin üstüne biniyordu. */
   .hero-home-inner { max-width: 38rem; }

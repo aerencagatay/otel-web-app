@@ -3,7 +3,7 @@ import { Link } from "@/i18n/navigation";
 import { Phone } from "lucide-react";
 import { HOTEL } from "@/lib/config/hotel";
 import HeroBookingStrip from "./hero-booking-strip";
-import HeroVideo from "./hero-video";
+import HeroPhoto from "./hero-photo";
 
 /** Telefon numarası tek kaynaktan (AGENTS.md kanonik bilgisi). */
 const TEL_HREF = `tel:${HOTEL.phone.replace(/\s/g, "")}`;
@@ -12,7 +12,7 @@ export default function HeroHome() {
   const t = useTranslations("home.hero");
   return (
     <section className="hero-home">
-      <HeroVideo />
+      <HeroPhoto />
       <div className="hero-home-inner">
         <span className="hero-tag">{t("tag")}</span>
         {/* Sahnedeki TEK hareket (§8.10): iki satır 400ms arayla belirir,
@@ -33,7 +33,7 @@ export default function HeroHome() {
             18px'e çekildi. Genişlik .measure-tight (46ch) ile sınırlandı —
             önceki hâli beş öğeli orta noktalı bir listeydi ve tek satırda
             okunmuyordu. Kontrastı artık .hero-home::before'daki yönlü
-            scrim garanti ediyor, video karesi değil. */}
+            scrim garanti ediyor, fotoğraf değil. */}
         <p className="measure-tight text-white text-[18px] leading-[1.6] mb-2 font-normal">
           {t("lede")}
         </p>
