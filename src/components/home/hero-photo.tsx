@@ -17,15 +17,17 @@ export default function HeroPhoto() {
   const common = { alt: ALT, sizes: "100vw" };
   const {
     props: { srcSet: desktopSrcSet },
-  } = getImageProps({ ...common, src: "/img/hero-koy-v1.jpg", width: 2560, height: 1707 });
+  } = getImageProps({ ...common, src: "/img/hero-koy-v2.jpg", width: 2560, height: 1707 });
   const {
     props: { srcSet: mobileSrcSet, ...rest },
-  } = getImageProps({ ...common, src: "/img/hero-poster-mobile.jpg", width: 720, height: 1280 });
+  } = getImageProps({ ...common, src: "/img/hero-kusbakisi-v1.jpg", width: 1080, height: 1440 });
 
   return (
     <picture>
-      <source media="(min-width: 768px)" srcSet={desktopSrcSet} />
-      <source srcSet={mobileSrcSet} />
+      {/* Dikey tablette 3:2 fotoğraf yüksekliğe göre büyür: genişliği ekranın değil yüksekliğin 1,5 katıdır. */}
+      <source media="(min-width: 768px)" srcSet={desktopSrcSet} sizes="(max-aspect-ratio: 3/2) 150vh, 100vw" />
+      {/* Mobilde kutu ~1150px yüksek: 3:4 fotoğraf yüksekliğe göre ~870px genişliğe büyür, 100vw az gelirdi. */}
+      <source srcSet={mobileSrcSet} sizes="870px" />
       <img
         {...rest}
         alt={ALT}

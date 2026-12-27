@@ -26,6 +26,14 @@ export function createAmbientPlayer(
     return a;
   }
 
+  function drop() {
+    if (!audio) return;
+    audio.removeEventListener("play", onPlay);
+    audio.removeEventListener("pause", onPause);
+    audio.pause();
+    audio = null;
+  }
+
   return {
     toggle() {
       const a = (audio ??= open());
@@ -36,16 +44,12 @@ export function createAmbientPlayer(
       a.play().catch((err: unknown) => {
         // AbortError: yüklenirken kapatıldı; arkadan gelen yeni bir "aç" varsa ona dokunma.
         if (err instanceof Error && err.name === "AbortError") return;
-        a.pause();
+        if (audio !== a) return;
+        // Yüklenemeyen öğe hatayı saklar ve her play()'i reddeder: sonraki tık yeni öğeyle denesin.
+        drop();
         onChange(false);
       });
     },
-    dispose() {
-      if (!audio) return;
-      audio.removeEventListener("play", onPlay);
-      audio.removeEventListener("pause", onPause);
-      audio.pause();
-      audio = null;
-    },
+    dispose: drop,
   };
 }

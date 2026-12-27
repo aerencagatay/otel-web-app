@@ -1,11 +1,14 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 
+const WIDE = "gallery-mosaic__wide";
+const NARROW = "gallery-mosaic__narrow";
+
 const ITEMS = [
-  { key: "venue", src: "/img/hotel-2-web.jpg", mosaicClass: "gallery-mosaic__hero" },
-  { key: "family", src: "/img/aile-suit.webp", mosaicClass: "gallery-mosaic__a" },
-  { key: "view", src: "/img/hero-web.jpg", mosaicClass: "gallery-mosaic__b" },
-  { key: "pool", src: "/img/havuz.webp", mosaicClass: "gallery-mosaic__c" },
+  { key: "venue", src: "/img/hotel-2-web.jpg", mosaicClass: WIDE },
+  { key: "family", src: "/img/aile-suit.webp", mosaicClass: NARROW },
+  { key: "view", src: "/img/hero-web.jpg", mosaicClass: NARROW },
+  { key: "pool", src: "/img/havuz.webp", mosaicClass: WIDE },
 ] as const;
 
 export default function GalleryStrip() {
@@ -38,18 +41,18 @@ export default function GalleryStrip() {
         </div>
       </div>
 
-      <div className="px-2 sm:px-4">
+      <div className="px-4">
         <div className="gallery-mosaic">
           {ITEMS.map((item) => (
             <div
-              key={item.mosaicClass}
+              key={item.key}
               className={`gallery-item relative ${item.mosaicClass}`}
             >
               <Image
                 src={item.src}
                 alt={t(`items.${item.key}.alt`)}
                 fill
-                sizes="(max-width: 991px) 100vw, 50vw"
+                sizes="(max-width: 767px) 100vw, (max-width: 1280px) 60vw, 740px"
                 className="object-cover"
               />
               <div className="gallery-overlay">

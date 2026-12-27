@@ -90,4 +90,15 @@ describe("createAmbientPlayer", () => {
     expect(audios[0].paused).toBe(true);
     expect(onChange).toHaveBeenLastCalledWith(false);
   });
+
+  it("retries with a fresh audio after a failed load", async () => {
+    const { audios, onChange, player } = setup();
+    player.toggle();
+    audios[0].fail("NotSupportedError");
+    await new Promise((r) => setTimeout(r));
+    player.toggle();
+    expect(audios).toHaveLength(2);
+    expect(audios[1].paused).toBe(false);
+    expect(onChange).toHaveBeenLastCalledWith(true);
+  });
 });
