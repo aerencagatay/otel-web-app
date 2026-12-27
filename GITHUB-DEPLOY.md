@@ -62,7 +62,7 @@ Push'tan sonra GitHub Pages birkaç dakika içinde güncellenir.
 
 ## 5. Online rezervasyon (Next.js) — Vercel şart
 
-GitHub Pages **Next.js sunucusu çalıştırmaz**; `/reservation`, `/api/*`, Google Sheets ve e-posta sadece **Vercel** (veya benzeri Node/serverless) üzerinde çalışır.
+GitHub Pages **Next.js sunucusu çalıştırmaz**; `/reservation`, `/api/*`, panel API çağrıları ve e-posta sadece **Vercel** (veya benzeri Node/serverless) üzerinde çalışır.
 
 1. [vercel.com](https://vercel.com) → giriş yap → **Add New… → Project**.
 2. GitHub reponuzu seçin (`otel-web-app` vb.) → **Import**.
@@ -73,6 +73,6 @@ GitHub Pages **Next.js sunucusu çalıştırmaz**; `/reservation`, `/api/*`, Goo
    `KARADUT_BOOKING_URL` değerini şu şekilde güncelleyin:  
    `https://SIZIN-VERCEL-ADRESINIZ.vercel.app/reservation`
 6. Vercel’de **Environment Variables** bölümüne `.env.example` dosyasındaki gibi  
-   `GOOGLE_*`, `ADMIN_*`, mail ve `SESSION_SECRET` değerlerini ekleyin; yoksa rezervasyon API’leri çalışmaz.
+   `PANEL_API_URL`, `PANEL_API_KEY`, `PANEL_PUBLIC_URL`, `ADMIN_EMAIL` ve mail değerlerini ekleyin; yoksa rezervasyon API’leri çalışmaz.
 
 **`DEPLOYMENT_NOT_FOUND` hatası:** O `.vercel.app` adresinde hiç proje yok demektir — önce yukarıdaki gibi deploy edin, sonra `booking-config.js`’i gerçek production URL ile güncelleyin.

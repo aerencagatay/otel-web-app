@@ -49,11 +49,11 @@ export default function HeroBookingStrip() {
   const invalid = checkIn >= checkOut && Boolean(checkIn && checkOut);
 
   return (
-    <div className="hero-booking-shell animate-fade-up animate-fade-up-delay-3">
+    <div className="hero-booking-shell">
+      {/* Bulgu Y5: "HIZLI ARAMA" harf aralıklı büyük harf etiketi kaldırıldı.
+          Altındaki "Konaklama tarihleri" başlığı zaten aynı şeyi söylüyor;
+          etiket bilgi taşımıyordu. */}
       <div className="mb-4">
-        <p className="text-[10px] tracking-[0.3em] uppercase text-gold-dark font-semibold mb-1.5">
-          {t("eyebrow")}
-        </p>
         <h2 className="hero-booking-title m-0">{t("title")}</h2>
       </div>
 
@@ -164,7 +164,7 @@ export default function HeroBookingStrip() {
       </form>
 
       {invalid ? (
-        <p className="text-red-700 text-[12px] mt-4 text-left m-0">
+        <p className="field-error text-[12px] mt-4 text-left m-0">
           {t("invalidDate")}
         </p>
       ) : (

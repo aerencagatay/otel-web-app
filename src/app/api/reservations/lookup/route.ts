@@ -1,18 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { lookupSchema } from "@/lib/utils/validation";
-import { getReservationLogs } from "@/lib/sheets/log";
-import { ROOM_TYPE_MAP } from "@/lib/config/room-types";
+import { panelLookup } from "@/lib/panel/client";
 import { getClientIp, lookupLimiter } from "@/lib/security/rate-limit";
 
 /**
  * POST /api/reservations/lookup — self-service reservation status check.
  *
  * Requires BOTH the reservation number and the email used to book it to
- * match; if either doesn't, we return the exact same generic "not found"
- * response as a real miss (enumeration protection — otherwise an attacker
- * could brute-force reservation IDs and learn which emails are valid, or
- * vice versa). No cancellation action here by design (scope decision) —
- * the client shows a phone/WhatsApp CTA instead.
+ * match (checked by the panel); if either doesn't, the same generic
+ * "not found" response is returned as a real miss (enumeration protection).
+ * No cancellation action here by design (scope decision) — the client shows
+ * a phone/WhatsApp CTA instead.
  */
 export async function POST(request: NextRequest) {
   try {
@@ -29,18 +27,26 @@ export async function POST(request: NextRequest) {
     }
 
     const { reservationId, email } = parsed.data;
+    const result = await panelLookup({ reservationId, email });
 
-    const logs = await getReservationLogs();
-    const match = logs.find(
-      (log) =>
-        log.reservationId.toUpperCase() === reservationId &&
-        log.email.trim().toLowerCase() === email.trim().toLowerCase()
-    );
-
-    if (!match) {
-      return NextResponse.json({ error: "reservationNotFound" }, { status: 404 });
+    if (!result.ok) {
+      if (result.status === 404) {
+        return NextResponse.json({ error: "reservationNotFound" }, { status: 404 });
+      }
+      if (result.status === 400) {
+        return NextResponse.json({ error: "invalidData" }, { status: 400 });
+      }
+      if (result.status === 429) {
+        return NextResponse.json({ error: "rateLimit" }, { status: 429 });
+      }
+      if (result.status === 503) {
+        return NextResponse.json({ error: "serviceUnavailable" }, { status: 503 });
+      }
+      console.error(`Reservation lookup error: panel ${result.status} ${result.error}`);
+      return NextResponse.json({ error: "lookupError" }, { status: 500 });
     }
 
+    const match = result.data;
     return NextResponse.json({
       reservationId: match.reservationId,
       status: match.status,
@@ -48,7 +54,7 @@ export async function POST(request: NextRequest) {
       checkOut: match.checkOut,
       nights: match.nights,
       roomLabel: match.roomLabel,
-      roomTypeName: ROOM_TYPE_MAP[match.roomType]?.publicLabel ?? match.roomLabel,
+      roomTypeName: match.roomTypeName,
       depositAmount: match.depositAmount,
       adults: match.adults,
       children: match.children,

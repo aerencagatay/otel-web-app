@@ -6,7 +6,11 @@ import ContactForm from "@/components/contact-form";
 import JsonLd, { contactJsonLd } from "@/components/seo/json-ld";
 import { buildAlternates } from "@/i18n/seo";
 import { routing, type Locale } from "@/i18n/routing";
+import { HOTEL } from "@/lib/config/hotel";
 import { MapPin, Phone, Mail, Umbrella, Landmark, Ship } from "lucide-react";
+
+/** E-posta tek kaynaktan (AGENTS.md kanonik bölümü). */
+const MAIL_HREF = `mailto:${HOTEL.email}`;
 
 export async function generateMetadata({
   params,
@@ -66,7 +70,7 @@ export default async function ContactPage({
                 href="https://maps.google.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[12px] text-gold no-underline tracking-wide font-semibold"
+                className="inline-flex items-center min-h-[44px] text-[14px] text-sea no-underline font-semibold"
               >
                 {t("cards.addressLink")}
               </a>
@@ -100,8 +104,8 @@ export default async function ContactPage({
                 {t("cards.emailTitle")}
               </h5>
               <div className="text-[14px] text-text">
-                <a href="mailto:karaduttas@gmail.com" className="text-dark no-underline">
-                  karaduttas@gmail.com
+                <a href={MAIL_HREF} className="inline-flex items-center min-h-[44px] text-ink no-underline">
+                  {HOTEL.email}
                 </a>
               </div>
               <p className="text-[12px] text-text-light -mt-2">{t("cards.emailSub")}</p>
@@ -116,7 +120,6 @@ export default async function ContactPage({
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 lg:gap-20">
             {/* Form */}
             <div>
-              <span className="eyebrow">{t("form.eyebrow")}</span>
               <h2 className="mb-4">{t("form.title")}</h2>
               <p className="text-[14.5px] text-text-light mb-8">{t("form.text")}</p>
               <ContactForm />
@@ -124,7 +127,6 @@ export default async function ContactPage({
 
             {/* Map + Distances */}
             <div>
-              <span className="eyebrow">{t("map.eyebrow")}</span>
               <h2 className="mb-4">{t("map.title")}</h2>
 
               <div className="w-full h-[clamp(260px,32vw,340px)] bg-warm border border-border flex items-center justify-center mb-8">
@@ -176,7 +178,6 @@ export default async function ContactPage({
       <section className="section-sm bg-warm">
         <div className="max-w-7xl mx-auto px-4">
           <div className="text-center mb-15">
-            <span className="eyebrow">{t("nearby.eyebrow")}</span>
             <h2>{t("nearby.title")}</h2>
             <div className="divider-gold-center" />
           </div>

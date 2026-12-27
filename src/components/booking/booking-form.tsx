@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { Loader2, Send } from "lucide-react";
+import { Send } from "lucide-react";
 import { Turnstile } from "@marsidev/react-turnstile";
 
 interface Props {
@@ -175,11 +175,10 @@ export default function BookingForm({ onSubmit, submitting }: Props) {
           className="btn-cta-solid w-full justify-center py-4 text-[10px] tracking-[0.24em] border-0 disabled:opacity-60 disabled:transform-none"
           disabled={submitting || !consent}
         >
+          {/* Dönen ikon yerine yalnızca durum metni: sonsuz dönüş
+              reduced-motion altında donuyordu, statik metin donmaz. */}
           {submitting ? (
-            <>
-              <Loader2 className="w-4 h-4 animate-spin" />
-              {t("submitting")}
-            </>
+            t("submitting")
           ) : (
             <>
               <Send className="w-4 h-4" strokeWidth={1.75} />

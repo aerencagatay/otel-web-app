@@ -1,27 +1,135 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import { Ruler, Users, Waves, Wifi } from "lucide-react";
 import { getRoomCoverImage, getRoomHoverImage } from "@/lib/config/room-images";
-import { getLowestUpcomingPrice } from "@/lib/config/pricing";
 import { approxEur } from "@/lib/config/hotel";
 
-export default function FeaturedRooms() {
+/* ---------------------------------------------------------------------------
+   K1 (Kritik) çözümü — UI_UX_AUDIT.md §4 / §8.11
+   ---------------------------------------------------------------------------
+   ESKİ KURULUM: `md:grid-cols-[minmax(0,420px)_1fr] ... items-stretch` +
+   video kutusunda `aspect-[3/4]`. `items-stretch` kutuyu satır yüksekliğine
+   (~1136px) uzatıyor, `aspect-ratio` ise GENİŞLİĞİ YÜKSEKLİKTEN türetiyordu:
+   1136 × 0.75 ≈ 852px. 420px'lik sütunda 852px'lik kutu → video kartların
+   altına taşıyor, saydam kartların içinden görünüyor ve 768px'te sayfa
+   yatay kaydırma alıyordu (scrollWidth 868 > 768).
+
+   YENİ KURULUM:
+   1. "Solda dev video + sağda liste" düzeni tamamen bırakıldı (§8.11):
+      ≥1024px 3 eşit sütun · 768–1023px 2 sütun · <768px tek sütun.
+   2. Her grid item'da açık `min-w-0` (grid item varsayılanı `min-width:auto`
+      olduğu için taşmanın kök nedeni buydu — §8.7 zorunlu kuralı).
+   3. Görsel oranı yalnızca GENİŞLİKTEN yüksekliğe hesaplanıyor
+      (`w-full aspect-[4/3]`); hiçbir yerde yükseklikten genişlik türetilmiyor.
+   4. Kartların AÇIK arka planı var (`bg-white`) — hiçbir koşulda saydam değil.
+   5. Gömülü "DETAY SEVENLER İÇİN" yazısı taşıyan `oda-video.mp4` bu modülden
+      tamamen çıkarıldı (bulgu K4). Yazısız master gelene kadar geri konmaz.
+--------------------------------------------------------------------------- */
+
+interface FeaturedRoom {
+  roomType: string;
+  name: string;
+  features: { icon: typeof Ruler; text: string }[];
+}
+
+interface CardProps {
+  room: FeaturedRoom;
+  priceLabel: string;
+  ctaLabel: string;
+}
+
+/* ---------------------------------------------------------------------------
+   HAREKET DİLİ — kart yüzeyi
+   ---------------------------------------------------------------------------
+   Kartta JS tabanlı hareket YOK: 3B tilt, yay (spring) ve scroll-triggered
+   stagger kaldırıldı (taşın kütlesi yaylanmaz; kaydırma bir eylem değildir).
+   Kartlar giriş animasyonu olmadan doğrudan görünür render edilir.
+
+   Geriye kalan tek hareket, kullanıcının az önce yaptığı bir şeye cevap:
+   hover/active'de kenar denize döner (120ms), görsel %2 büyür (240ms) ve
+   odanın ikinci karesi çapraz geçişle belirir (240ms) — bu crossfade gerçek
+   bilgi taşıdığı için korunur. Hover kuralları yalnızca gerçek işaretçili
+   cihazlarda (`@media (hover:hover)`) uygulanır; dokunmatikte aynı sinyal
+   `:active` ile verilir, böylece tap sonrası "yapışan hover" oluşmaz.
+--------------------------------------------------------------------------- */
+
+function RoomCard({ room, priceLabel, ctaLabel }: CardProps) {
+  const cover = getRoomCoverImage(room.roomType);
+  const hover = getRoomHoverImage(room.roomType);
+
+  return (
+    <div className="min-w-0">
+      <Link href="/reservation" className="group block h-full no-underline">
+        <article className="flex h-full min-w-0 flex-col rounded-[var(--radius-md)] border border-stone-15 bg-white p-3 transition-colors duration-[var(--dur-micro)] ease-[var(--ease)] group-active:border-sea [@media(hover:hover)]:group-hover:border-sea">
+          <div className="relative w-full aspect-[4/3] overflow-hidden rounded-[var(--radius-xs)] bg-stone-05">
+            <div className="absolute inset-0 transition-transform duration-[var(--dur-panel)] ease-[var(--ease)] group-active:scale-[1.02] [@media(hover:hover)]:group-hover:scale-[1.02]">
+              <Image
+                src={cover.src}
+                alt={room.name}
+                fill
+                sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw"
+                className="object-cover transition-opacity duration-[var(--dur-panel)] ease-[var(--ease)] group-active:opacity-0 [@media(hover:hover)]:group-hover:opacity-0"
+              />
+              <Image
+                src={hover.src}
+                alt=""
+                aria-hidden="true"
+                fill
+                sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw"
+                className="absolute inset-0 object-cover opacity-0 transition-opacity duration-[var(--dur-panel)] ease-[var(--ease)] group-active:opacity-100 [@media(hover:hover)]:group-hover:opacity-100"
+              />
+            </div>
+          </div>
+
+          <div className="flex min-w-0 flex-1 flex-col px-2 pt-5 pb-1">
+            <h3 className="m-0 mb-1 font-heading text-[1.3rem] font-semibold text-ink">
+              {room.name}
+            </h3>
+            {/* Fiyat elle yazılmaz: panelden gelir (§AGENTS.md). */}
+            <p className="m-0 mb-3 text-[13px] font-medium text-sea">{priceLabel}</p>
+
+            <ul className="m-0 mb-4 flex list-none flex-wrap gap-x-4 gap-y-1.5 p-0 text-[13px] text-stone-55">
+              {room.features.map((feature) => (
+                <li key={feature.text} className="flex min-w-0 items-center gap-1.5">
+                  <feature.icon size={14} strokeWidth={1.5} className="shrink-0 text-sea" />
+                  {feature.text}
+                </li>
+              ))}
+            </ul>
+
+            <span className="mt-auto inline-flex min-h-[44px] items-center self-start border-b border-stone-15 text-[14px] font-semibold text-ink transition-colors duration-[var(--dur-micro)] ease-[var(--ease)] group-active:border-ink [@media(hover:hover)]:group-hover:border-ink">
+              {ctaLabel}
+            </span>
+          </div>
+        </article>
+      </Link>
+    </div>
+  );
+}
+
+interface FeaturedRoomsProps {
+  /**
+   * Oda tipi → yaklaşan en düşük gecelik fiyat (tam TL) ya da null. Sunucu
+   * tarafında panelden alınıp (anasayfa) prop olarak geçilir.
+   */
+  startingPrices: Record<string, number | null>;
+}
+
+export default function FeaturedRooms({ startingPrices }: FeaturedRoomsProps) {
   const t = useTranslations("home.featured");
   const tp = useTranslations("pricing");
   const tr = useTranslations("roomTypes");
   const locale = useLocale();
   const intlLocale = locale === "en" ? "en-US" : "tr-TR";
-  const videoRef = useRef<HTMLVideoElement>(null);
 
-  // Fiyat etiketi her zaman pricing.ts'ten türetilir (elle yazılmaz);
-  // tanımlı ay yoksa zarif "bize ulaşın" fallback'i. EN tarafında yaklaşık
-  // EUR eklenir (hotel.ts EUR_RATE — canlı kur yok).
+  // Fiyat etiketi panelin başlangıç fiyatından türetilir (elle yazılmaz);
+  // fiyat yoksa / panel erişilemezse zarif "bize ulaşın" fallback'i. EN
+  // tarafında yaklaşık EUR eklenir (hotel.ts EUR_RATE — canlı kur yok).
   function priceLabel(roomType: string): string {
-    const price = getLowestUpcomingPrice(roomType);
+    const price = startingPrices[roomType] ?? null;
     if (price == null) return tp("contactForPrice");
     const formatted = price.toLocaleString(intlLocale);
     return locale === "en"
@@ -29,7 +137,7 @@ export default function FeaturedRooms() {
       : tp("startingFrom", { price: formatted });
   }
 
-  const rooms = [
+  const rooms: FeaturedRoom[] = [
     {
       roomType: "deluxe_sea_view",
       name: tr("deluxe_sea_view"),
@@ -59,121 +167,36 @@ export default function FeaturedRooms() {
     },
   ];
 
-  // Bant genişliğini korumak için video yalnızca görünür alana girince
-  // oynatılır (autoplay yerine IntersectionObserver ile tetiklenir).
-  useEffect(() => {
-    const el = videoRef.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          el.play().catch(() => {});
-        } else {
-          el.pause();
-        }
-      },
-      { threshold: 0.25 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
   return (
     <section className="section-py bg-white">
-      <div className="max-w-7xl mx-auto px-4">
-        <div className="max-w-2xl mb-10 md:mb-12">
-          <span className="eyebrow">{t("eyebrow")}</span>
-          <h2 className="type-section-title text-dark m-0 mb-4">{t("title")}</h2>
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-10 max-w-2xl md:mb-12">
+          <h2 className="type-section-title m-0 mb-4 text-ink">{t("title")}</h2>
           <div className="divider-gold" />
-          <p className="type-lede m-0">{t("lede")}</p>
+          <p className="type-lede measure m-0">{t("lede")}</p>
         </div>
 
-        {/* Sol: oda videosu (masaüstünde sabit 3:4) — Sağ: 3 eşit yükseklikte
-            oda kartı. */}
-        <div className="grid grid-cols-1 md:grid-cols-[minmax(0,420px)_1fr] gap-10 md:gap-14 items-stretch">
-          <div className="rounded-[var(--radius-md)] overflow-hidden border border-border aspect-video md:aspect-[3/4]">
-            <video
-              ref={videoRef}
-              className="w-full h-full object-cover block motion-reduce:hidden"
-              src="/img/oda-video.mp4"
-              muted
-              loop
-              playsInline
-              preload="none"
-              poster="/img/oda-video-poster.jpg"
-              aria-hidden="true"
+        {/* K1: eşit sütunlu grid. Tailwind'in grid-cols-* yardımcıları
+            repeat(n, minmax(0,1fr)) üretir; ayrıca her karta açık min-w-0
+            verildi. Hiçbir sütun içeriğinden geniş olamaz. */}
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8 lg:grid-cols-3">
+          {rooms.map((room) => (
+            <RoomCard
+              key={room.roomType}
+              room={room}
+              priceLabel={priceLabel(room.roomType)}
+              ctaLabel={t("availability")}
             />
-            <Image
-              src="/img/aile-suit.webp"
-              alt={t("videoAlt")}
-              width={720}
-              height={960}
-              className="w-full h-full object-cover hidden motion-reduce:block"
-            />
-          </div>
-
-          <div className="grid grid-rows-3 gap-5 md:gap-4 h-full">
-            {rooms.map((room) => {
-              const coverImage = getRoomCoverImage(room.roomType);
-              const hoverImage = getRoomHoverImage(room.roomType);
-              return (
-                <Link
-                  key={room.name}
-                  href="/reservation"
-                  className="group flex flex-col sm:flex-row gap-5 sm:items-center no-underline border border-border rounded-[var(--radius-md)] p-4 sm:p-5 transition-[border-color,box-shadow,transform] duration-300 hover:border-gold hover:shadow-[var(--shadow-lift)] hover:-translate-y-0.5"
-                >
-                  <div className="relative overflow-hidden rounded-[var(--radius-sm)] sm:w-[42%] shrink-0 aspect-[4/3]">
-                    <Image
-                      src={coverImage.src}
-                      alt={room.name}
-                      fill
-                      sizes="(max-width: 640px) 100vw, 300px"
-                      className="object-cover transition-opacity duration-500 group-hover:opacity-0"
-                    />
-                    <Image
-                      src={hoverImage.src}
-                      alt={room.name}
-                      fill
-                      sizes="(max-width: 640px) 100vw, 300px"
-                      className="object-cover absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-                    />
-                  </div>
-                  <div className="flex flex-col min-w-0">
-                    <h3
-                      className="font-heading font-semibold text-dark m-0 mb-1"
-                      style={{ fontSize: "clamp(1.1rem, 1.4vw, 1.3rem)" }}
-                    >
-                      {room.name}
-                    </h3>
-                    <p className="text-gold-dark text-[11px] font-semibold tracking-[0.15em] uppercase m-0 mb-2">
-                      {priceLabel(room.roomType)}
-                    </p>
-                    <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] text-text-light mb-3">
-                      {room.features.map((f, j) => (
-                        <span key={j} className="flex items-center gap-1.5">
-                          <f.icon size={14} strokeWidth={1.5} className="text-gold-dark/70" />
-                          {f.text}
-                        </span>
-                      ))}
-                    </div>
-                    <span className="inline-flex items-center gap-2 self-start text-[11px] font-semibold tracking-[0.22em] uppercase text-dark border-b border-dark/30 pb-1 group-hover:border-dark transition-colors">
-                      {t("availability")}
-                    </span>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
+          ))}
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-4 justify-start items-start sm:items-center mt-10 md:mt-12 pt-10 border-t border-border">
+        <div className="mt-10 flex flex-col items-start gap-4 border-t border-stone-15 pt-10 sm:flex-row sm:items-center md:mt-12">
           <Link href="/rooms" className="btn-dark-sq no-underline">
             {t("allDetails")}
           </Link>
           <Link
             href="/reservation"
-            className="text-[11px] font-semibold tracking-[0.2em] uppercase text-gold-dark no-underline border-b border-gold-dark/40 pb-0.5 hover:border-gold-dark transition-colors"
+            className="inline-flex min-h-[44px] items-center border-b border-sea/40 text-[14px] font-semibold text-sea no-underline transition-colors hover:border-sea"
           >
             {t("pickDates")}
           </Link>

@@ -1,22 +1,57 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* Assos Sessizliği: deniz & taş palette — tek vurgu (derin Ege mavisi) */
-  --color-gold: #2e4a5c;
-  --color-gold-dark: #223a49;
-  --color-gold-light: #4a6b80;
-  --color-olive: #3a4440;
-  --color-stone: #cfc8bb;
-  --color-ivory: #f4f2ee;
-  --color-dark: #22211f;
-  --color-dark-2: #2b2a27;
-  --color-text: #4a4842;
-  --color-text-light: #7a776d;
-  --color-warm: #efece6;
-  --color-border: #d9d2c5;
+  /* ===================================================================
+     "TAŞ VE IŞIK" — UI_UX_AUDIT.md §8.3
+     Palet, otelin gerçek malzemesinden türetildi: Assos andeziti sıcak
+     bej değil, gri-menekşe volkanik taştır. Bu yüzden zemin krem değil
+     kireç badanadır. Tek doygun renk denizden gelir; asıl rengi
+     fotoğraflar taşır.
 
-  --font-heading: "Cormorant Garamond", serif;
-  --font-body: "DM Sans", sans-serif;
+     KURAL: Koyu ton YALNIZCA ikidir — --ink (mürekkep) ve --sea-deep.
+     Önceki paletteki #3a4440 / #223a49 / #2b2a27 üçlüsü kaldırıldı.
+     =================================================================== */
+
+  /* --- Taş ölçeği (nötr, hafif soğuk) --- */
+  --color-stone-00: #fafaf8;  /* kireç badana — ana zemin */
+  --color-stone-05: #f1f0ec;  /* alternatif bölüm zemini */
+  --color-stone-15: #dedcd5;  /* ayraç, kart kenarı */
+  --color-stone-35: #b9b5ab;  /* devre dışı, ikincil ikon */
+  --color-stone-55: #827e74;  /* ikincil metin */
+  --color-stone-80: #3d3a34;  /* gövde metni */
+  --color-ink: #1d1b18;       /* başlık, footer, koyu bölümler */
+
+  /* --- Aksan: Kadırga'nın öğle vakti derin suyu --- */
+  --color-sea: #0f5a61;
+  --color-sea-deep: #0a4046;
+  --color-sea-wash: #e3eded;
+  --color-sea-light: #4e8f95;  /* koyu zemin üstünde okunur aksan */
+
+  /* --- Sinyal renkleri (yalnızca durum; dekorasyon değil) --- */
+  --color-olive-signal: #6e7a4f;  /* müsait / onaylandı */
+  --color-clay: #a6522f;          /* uyarı / dolu tarih */
+
+  /* --- Geriye dönük uyumluluk katmanı ---------------------------------
+     50 bileşen dosyası bu isimleri kullanıyor (text-gold, bg-dark,
+     border-border …). İsimler korunup DEĞERLER yeniden işaret edildi:
+     tek dosyada palet geçişi. Bulgu Y3'teki "gold adında mavi değişken"
+     yalanı, isimler bileşenlerden temizlendikçe kapanacak.
+     Yeni kod --color-sea / --color-ink / --color-stone-* kullanmalıdır. */
+  --color-gold: var(--color-sea);
+  --color-gold-dark: var(--color-sea-deep);
+  --color-gold-light: var(--color-sea-light);
+  --color-olive: var(--color-sea-deep);  /* 3. koyu ton kaldırıldı */
+  --color-stone: var(--color-stone-35);
+  --color-ivory: var(--color-stone-00);
+  --color-dark: var(--color-ink);
+  --color-dark-2: #2a2723;
+  --color-text: var(--color-stone-80);
+  --color-text-light: var(--color-stone-55);
+  --color-warm: var(--color-stone-05);
+  --color-border: var(--color-stone-15);
+
+  --font-heading: "Fraunces", Georgia, serif;
+  --font-body: "Archivo", system-ui, sans-serif;
 }
 
 /* Yumuşak radius / gölge dili — taş dokusu + Ege ışığı + sessiz lüks.
@@ -25,14 +60,57 @@
    Kural: tam genişlikte (edge-to-edge) section arka planları köşesiz kalır;
    yalnızca yüzen kart/panel/chip/buton/input bu token'ları kullanır. */
 :root {
-  --radius-xs: 6px;    /* chip içi küçük elemanlar */
-  --radius-sm: 10px;   /* input, select, küçük kart */
-  --radius-md: 16px;   /* kart, panel */
-  --radius-lg: 24px;   /* hero kart, büyük medya */
-  --radius-pill: 999px;/* buton, chip, arama barı */
+  /* --- Radius: kesme taş -------------------------------------------------
+     Önceki hap (999px) formları jenerik SaaS diline aitti ve taş mimarisiyle
+     çelişiyordu. Kesme taş mantığı: neredeyse keskin köşe. */
+  --radius-xs: 2px;
+  --radius-sm: 2px;    /* input, select, küçük kart */
+  --radius-md: 4px;    /* kart, panel */
+  --radius-lg: 6px;    /* büyük medya */
+  --radius-pill: 999px;/* YALNIZCA gerçekten hap formlu rozet/chip için */
+
   --shadow-soft: 0 1px 2px rgba(20,18,14,.05), 0 8px 28px rgba(20,18,14,.07);
   --shadow-lift: 0 2px 6px rgba(20,18,14,.06), 0 16px 48px rgba(20,18,14,.12);
-  --border-soft: 1px solid rgba(120,110,95,.18); /* sıcak, düşük kontrast */
+  --border-soft: 1px solid rgba(120,110,95,.18);
+
+  /* --- Boşluk ölçeği (§8.6) — 4px tabanlı, ara değer kullanılmaz --- */
+  --space-1: 4px;   --space-2: 8px;   --space-3: 12px;  --space-4: 16px;
+  --space-6: 24px;  --space-8: 32px;  --space-12: 48px; --space-16: 64px;
+  --space-24: 96px; --space-32: 128px;
+
+  /* --- Hareket (§8.10) — iki eğri, dört basamak + hero bütçesi ---
+     Kural: hareket yalnızca kullanıcı eylemine cevaptır. Kaydırma eylem
+     değildir. Overshoot yok: her iki eğride de y <= 1. */
+  --ease:      cubic-bezier(.2, .7, .3, 1);   /* varsayılan: giriş + hover */
+  --ease-exit: cubic-bezier(.4, 0,  .7, .4);  /* yalnızca çıkış; oyalanmaz */
+
+  --dur-micro: 120ms;  /* renk / kenar / opaklık; hover, :active, focus     */
+  --dur-sm:    180ms;  /* küçük öğe gir-çık; hata, tooltip, akordeon        */
+  --dur-panel: 240ms;  /* yüzeye bağlı panel; dropdown, sabit bar, modal    */
+  --dur-cover: 320ms;  /* YALNIZCA tam ekran yüzey; mobil menü, lightbox    */
+
+  /* Etkileşim ölçeğinin parçası DEĞİL: hero giriş sahnesinin bütçesi.
+     Sıradan bir bileşen bu değerlere uzanmaz (§8.10 "tek orkestre edilmiş an"). */
+  --dur-hero:      900ms;  /* sahnenin toplam kuyruğu */
+  --hero-fade:     350ms;  /* scrim + içerik ortak fade */
+  --hero-line:     400ms;  /* başlık satırı süresi */
+  --hero-line-gap: 400ms;  /* iki satır arası */
+  --hero-rise:     12px;   /* giriş mesafesi */
+
+  /* Ölçülebilir sabitler: sabit katmanların çakışmaması için (bulgu K3).
+     Mobilde alt bar + WhatsApp balonu bu değerlerden konumlanır. */
+  --sticky-cta-h: 64px;
+  --nav-h: 76px;
+}
+
+/* Hareket azaltma tercihi: tüm süreler susar, sonuç durumu korunur. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* ===== BASE ===== */
@@ -45,8 +123,18 @@ body {
   color: var(--color-text);
   background: var(--color-ivory);
   overflow-x: hidden;
-  line-height: 1.7;
+  /* §8.5: gövde 15px → 17px. Archivo'nun yüksek x-yüksekliğiyle birlikte
+     okunabilirlik belirgin artar (bulgu O4). */
+  font-size: 17px;
+  line-height: 1.65;
   font-feature-settings: "kern" 1, "liga" 1;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Fraunces değişken eksenleri: başlıklarda hafif yumuşaklık, düz "wonk"
+   kapalı — karakter var ama dekoratif değil. */
+h1, h2, h3, .type-display, .type-section-title {
+  font-variation-settings: "SOFT" 28, "WONK" 0;
 }
 
 /* In @layer base so Tailwind text-* utilities (e.g. text-white) can override
@@ -59,10 +147,6 @@ body {
   }
 }
 
-a {
-  transition: all 0.25s ease;
-}
-
 img {
   max-width: 100%;
 }
@@ -70,9 +154,45 @@ img {
 /* Quiet, consistent keyboard focus ring across the site. Components that set
    their own outline/box-shadow focus treatment (e.g. .form-input) override
    this by source order further down the file. */
+/* Bulgu Y7: tek renkli outline koyu zeminlerde (hero fotoğrafı, footer, koyu
+   CTA bandı) görünmüyordu. İki katmanlı halka her zeminde okunur: içte
+   mürekkep, dışta badana. */
 :focus-visible {
-  outline: 2px solid var(--color-gold-dark);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--color-stone-00),
+    0 0 0 4px var(--color-ink);
+  border-radius: var(--radius-xs);
+}
+/* Koyu bölümlerde katmanlar yer değiştirir. */
+.on-dark :focus-visible,
+.gallery-section :focus-visible,
+.hero-home :focus-visible,
+.cta-banner :focus-visible,
+footer :focus-visible {
+  box-shadow:
+    0 0 0 2px var(--color-ink),
+    0 0 0 4px var(--color-stone-00);
+}
+
+/* Klavye kullanıcısı için içeriğe atlama — Tab'ın ilk durağı (bulgu Y7). */
+.skip-link {
+  position: absolute;
+  left: var(--space-4);
+  top: var(--space-4);
+  z-index: 200;
+  transform: translateY(-200%);
+  background: var(--color-ink);
+  color: var(--color-stone-00);
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius-sm);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform var(--dur-sm) var(--ease);
+}
+.skip-link:focus {
+  transform: translateY(0);
 }
 
 /* Scrollbar */
@@ -81,26 +201,40 @@ img {
 ::-webkit-scrollbar-thumb { background: var(--color-gold); border-radius: 10px; }
 
 /* ===== UTILITY CLASSES ===== */
+/* Bulgu Y5: harf aralıklı BÜYÜK HARF etiket, kod tabanında 53 kez
+   tekrarlanıyordu ve hiçbir bilgi taşımıyordu ("KONAKLAMA" etiketinin
+   altında "Odalar" başlığı). Kalan kullanımlar temizlenene kadar sınıf
+   sessizleştirildi: büyük harf ve 0.35em aralık kaldırıldı. */
 .eyebrow {
   display: inline-block;
-  font-size: 10px;
-  letter-spacing: 0.35em;
-  text-transform: uppercase;
-  color: var(--color-gold-dark);
-  font-weight: 600;
-  margin-bottom: 12px;
+  font-size: 13px;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--color-stone-55);
+  font-weight: 500;
+  margin-bottom: var(--space-2);
 }
 
-/* Vertical rhythm: boutique spacing scale */
-.section-py { padding: clamp(72px, 12vw, 112px) 0; }
-.section-sm { padding: clamp(48px, 8vw, 80px) 0; }
+/* Dikey ritim (§8.6): masaüstü tavanı yükseltildi, mobil tabanı düşürüldü —
+   mobilde sayfa uzunluğu sorununa (Y10) doğrudan katkı. */
+.section-py { padding: clamp(64px, 9vw, 128px) 0; }
+.section-sm { padding: clamp(44px, 6vw, 88px) 0; }
+
+/* Metin kapsayıcısı (§8.7 / bulgu O3): oda detayda satır 109 karaktere
+   çıkıyordu. Gövde metni asla tam grid genişliği kullanmaz. */
+.measure { max-width: 68ch; }
+.measure-tight { max-width: 46ch; }
 
 /* Typography scale (use with font-heading / body) */
+/* §8.5 display ölçeği: mobil 40px → masaüstü 76px, satır yük. 1.02,
+   harf ar. -0.02em. Boyut artık bileşende inline clamp ile EZİLMİYOR
+   (hero-home.tsx'te 2.65rem→5.15rem yazıyordu, yani 42→82px). */
 .type-display {
   font-family: var(--font-heading);
   font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.08;
+  font-size: clamp(2.5rem, 8.5vw, 4.75rem);
+  letter-spacing: -0.02em;
+  line-height: 1.02;
 }
 .type-section-title {
   font-family: var(--font-heading);
@@ -110,10 +244,14 @@ img {
   line-height: 1.15;
   color: var(--color-dark);
 }
+/* §8.5: taban 0.95rem (=15.2px) idi; mobilde gövde metni bu yüzden 17px'e
+   çıkmıyordu (bulgu O4). Taban 17px'e alındı. Renk de --color-text-light
+   yerine gövde rengine çekildi: açık gri, uzun açıklama metinleri için
+   ikincil metin rengi olmalıydı, birincil değil. */
 .type-lede {
-  font-size: clamp(0.95rem, 1.35vw, 1.0625rem);
-  line-height: 1.75;
-  color: var(--color-text-light);
+  font-size: clamp(1.0625rem, 1.2vw, 1.1875rem);
+  line-height: 1.65;
+  color: var(--color-stone-80);
   font-weight: 400;
 }
 
@@ -133,91 +271,89 @@ img {
   margin: 16px auto;
 }
 
-/* ===== BUTTONS ===== */
-.btn-gold {
-  display: inline-block;
-  background: var(--color-gold);
-  color: #fff;
-  border: 2px solid var(--color-gold);
-  border-radius: var(--radius-pill);
-  padding: 14px 34px;
-  font-size: 11px;
-  letter-spacing: 2.5px;
-  text-transform: uppercase;
-  font-weight: 700;
-  text-decoration: none;
-  transition: all 0.3s;
-  cursor: pointer;
-}
-.btn-gold:hover {
-  background: transparent;
-  color: var(--color-gold);
-}
-
-.btn-outline-light {
-  display: inline-block;
-  background: transparent;
-  color: #fff;
-  border: 2px solid rgba(255,255,255,0.65);
-  border-radius: var(--radius-pill);
-  padding: 14px 34px;
-  font-size: 11px;
-  letter-spacing: 2.5px;
-  text-transform: uppercase;
-  font-weight: 700;
-  text-decoration: none;
-  transition: all 0.3s;
-}
-.btn-outline-light:hover {
-  background: #fff;
-  color: var(--color-dark);
-  border-color: #fff;
-}
-
-.btn-dark-sq {
-  display: inline-block;
-  background: var(--color-dark);
-  color: #fff;
-  border: 2px solid var(--color-dark);
-  border-radius: var(--radius-pill);
-  padding: 13px 30px;
-  font-size: 11px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  font-weight: 700;
-  text-decoration: none;
-  transition: all 0.3s;
-}
-.btn-dark-sq:hover {
-  background: transparent;
-  color: var(--color-dark);
-}
-
-/* Primary conversion CTA — stays legible, no “disappearing” fill on hover */
+/* ===== BUTTONS (§8.8) =================================================
+   Değişiklikler: hap → kesme taş köşe; BÜYÜK HARF + 2.5px aralık → cümle
+   düzeni; 11px → 15px; min-height 52px (mobilde 56px) ile dokunma hedefi
+   sorunu (Y4) kaynağında çözülür. Ok işareti (→) buton metnine eklenmez.
+   ===================================================================== */
+.btn-gold,
+.btn-outline-light,
+.btn-dark-sq,
 .btn-cta-solid {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  background: var(--color-dark);
-  color: #fff !important;
-  border: 2px solid var(--color-dark);
-  border-radius: var(--radius-pill);
-  padding: 15px 32px;
-  font-size: 10px;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  font-weight: 700;
+  gap: var(--space-2);
+  min-height: 52px;
+  padding: var(--space-4) 28px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
   text-decoration: none;
-  transition: background 0.25s, border-color 0.25s, transform 0.2s;
   cursor: pointer;
+  transition: background var(--dur-micro) var(--ease),
+              border-color var(--dur-micro) var(--ease),
+              color var(--dur-micro) var(--ease),
+              transform var(--dur-micro) var(--ease);
+}
+@media (max-width: 767px) {
+  .btn-gold, .btn-outline-light, .btn-dark-sq, .btn-cta-solid { min-height: 56px; }
+}
+
+/* Birincil: deniz dolgu */
+.btn-gold {
+  background: var(--color-sea);
+  color: #fff;
+  border: 1px solid var(--color-sea);
+}
+.btn-gold:hover {
+  background: var(--color-sea-deep);
+  border-color: var(--color-sea-deep);
+  color: #fff;
+}
+
+/* Koyu zemin üstü ikincil */
+.btn-outline-light {
+  background: transparent;
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.5);
+}
+.btn-outline-light:hover {
+  background: rgba(255,255,255,0.12);
+  border-color: #fff;
+  color: #fff;
+}
+
+/* Açık zemin üstü ikincil */
+.btn-dark-sq {
+  background: transparent;
+  color: var(--color-ink);
+  border: 1px solid var(--color-stone-35);
+}
+.btn-dark-sq:hover {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: #fff;
+}
+
+/* Birincil dönüşüm CTA'sı */
+.btn-cta-solid {
+  background: var(--color-ink);
+  color: #fff !important;
+  border: 1px solid var(--color-ink);
 }
 .btn-cta-solid:hover {
-  background: var(--color-olive);
-  border-color: var(--color-olive);
+  background: var(--color-sea);
+  border-color: var(--color-sea);
   color: #fff !important;
-  transform: translateY(-1px);
 }
+.btn-gold:active,
+.btn-dark-sq:active,
+.btn-outline-light:active,
+.btn-cta-solid:active { transform: translateY(1px); }
 
 /* Navbar / hero context CTA */
 .nav-cta {
@@ -228,7 +364,9 @@ img {
   font-weight: 700;
   padding: 11px 22px;
   border-radius: var(--radius-pill);
-  transition: background 0.25s, border-color 0.25s, color 0.25s;
+  transition: background var(--dur-micro) var(--ease),
+              border-color var(--dur-micro) var(--ease),
+              color var(--dur-micro) var(--ease);
 }
 .nav-cta--on-dark {
   color: #fff;
@@ -264,6 +402,7 @@ img {
   z-index: 1002;
   min-height: 42px;
 }
+.topbar a { transition: color var(--dur-micro) var(--ease); }
 .topbar a:hover { color: var(--color-gold) !important; }
 
 .header-nav {
@@ -276,7 +415,9 @@ img {
 
 .navbar-base {
   padding: 22px 0;
-  transition: all 0.4s ease;
+  transition: background var(--dur-panel) var(--ease),
+              padding var(--dur-panel) var(--ease),
+              border-color var(--dur-panel) var(--ease);
   background: transparent;
 }
 
@@ -297,7 +438,7 @@ img {
   position: relative;
   text-decoration: none;
   border-bottom: none;
-  transition: color 0.3s;
+  transition: color var(--dur-micro) var(--ease);
 }
 
 .navbar-scrolled .nav-link-custom {
@@ -309,15 +450,15 @@ img {
   position: absolute;
   bottom: 0;
   left: 0;
-  width: 0;
+  width: 100%;
   height: 2px;
-  background: var(--color-gold);
-  transition: width 0.3s ease;
+  background: transparent;
+  transition: background-color var(--dur-micro) var(--ease);
 }
 
 .nav-link-custom:hover::after,
 .nav-link-active::after {
-  width: 100%;
+  background: var(--color-sea);
 }
 
 .navbar-brand-text {
@@ -327,7 +468,7 @@ img {
   letter-spacing: 0.03em;
   color: #fff;
   line-height: 1.2;
-  transition: color 0.3s ease;
+  transition: color var(--dur-micro) var(--ease);
 }
 .navbar-scrolled .navbar-brand-text {
   color: var(--color-dark);
@@ -351,7 +492,7 @@ img {
   padding-left: 20px;
   margin-left: 4px;
   border-left: 1px solid rgba(255, 255, 255, 0.28);
-  transition: color 0.3s, border-color 0.3s;
+  transition: color var(--dur-micro) var(--ease), border-color var(--dur-micro) var(--ease);
 }
 .nav-phone:hover { color: #fff; }
 .navbar-scrolled .nav-phone {
@@ -360,120 +501,160 @@ img {
 }
 .navbar-scrolled .nav-phone:hover { color: var(--color-gold-dark); }
 
-/* Mobile menu: nav-phone renders inside the stacked link list, not beside
-   the desktop bar — drop the divider/indent so it matches sibling links. */
-@media (max-width: 1023px) {
-  .nav-phone {
-    display: block;
-    color: var(--color-dark);
-    font-size: 11.5px;
-    letter-spacing: 1.8px;
-    text-transform: uppercase;
-    font-weight: 700;
-    border-left: none;
-    padding-left: 0;
-    margin-left: 0;
-  }
-  .nav-phone:hover { color: var(--color-gold-dark); }
+/* Dar masaüstünde (1024-1279px) menü satırı taşıyor ve Rezervasyon düğmesi
+   ekranın dışında kalıyordu; telefon orada gizlenir. */
+@media (max-width: 1279px) {
+  .nav-phone { display: none; }
 }
 
-/* ===== MOTION ===== */
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-fade-up {
-  animation: fade-up 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.animate-fade-up-delay-1 { animation-delay: 0.12s; }
-.animate-fade-up-delay-2 { animation-delay: 0.24s; }
-.animate-fade-up-delay-3 { animation-delay: 0.36s; }
+/* ===== MOTION =====
+   Genel amaçlı ".animate-fade-up" giriş sınıfı kaldırıldı: böyle bir sınıf
+   var olduğu sürece kaçınılmaz olarak her bölüme dağılır ve "tek orkestre
+   edilmiş an" kuralını (§8.10) ihlal eder. Sayfada giriş animasyonu
+   YALNIZCA hero'ya aittir — bkz. aşağıdaki .hero-line / hero-scrim-in. */
 
 /* ===== HERO HOME (cinematic) ===== */
+/* §8.11: hero metni SOLA hizalı: yönlü scrim ancak böyle kontrastı
+   garanti eder ve fotoğrafın sağ tarafı açık kalır (bulgu K2).
+   Mobilde tam yükseklik yerine 88svh: alttan bir sonraki bölümden şerit
+   görünsün ki kaydırma daveti oluşsun. */
 .hero-home {
-  min-height: 100svh;
-  min-height: 100vh;
-  background: url('/img/hero-poster.jpg') no-repeat center center / cover;
+  min-height: 88svh;
+  /* CSS `background: url(hero-poster.jpg)` KALDIRILDI: next/image zaten
+     optimize (AVIF/WebP) türevi servis ediyordu, bu kural ise HAM 344 KB'lik
+     JPEG'i herkese ek olarak indiriyor ve ikinci bir LCP adayı yaratıyordu.
+     Zemin, poster yüklenene kadar mürekkep kalır. */
+  background-color: var(--color-ink);
   position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: flex-end;
   padding: clamp(104px, 15vh, 168px) clamp(16px, 4vw, 48px) clamp(24px, 5vh, 48px);
 }
-/* Background video (autoplay/muted/loop) — sits under the dark overlay so
-   hero text stays legible. hero-poster.jpg shows while it loads / on failure. */
-.hero-video {
+@media (min-width: 768px) {
+  .hero-home { min-height: 100svh; }
+}
+/* Tam ekran zemin fotoğrafı (LCP elementi), bkz. hero-photo.tsx. */
+.hero-media {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  /* Kaynak 3:2. Ortalı kadraj iPad portre / dar laptopta da koyu çerçevede
+     tutar. Mobil için ayrı kadrajlı dosya var. */
+  object-position: 50% 50%;
   z-index: 0;
   pointer-events: none;
 }
 
+/* BULGU K2: METİN SCRIM'İ
+   İki katman: soldan gelen gradyan metin sütununu, dikey gradyan navbar ile
+   alt kenarı koyultur; fotoğrafın sağ tarafı açık kalır. Duraklar
+   hero-koy-v2.jpg'ye (mobilde hero-kusbakisi-v1.jpg) göre ayarlıdır: fotoğraf değişirse metin kontrastı
+   yeniden ölçülmeli (AA için en az 4.5:1).
+   Yatay duraklar px: metin sütunu ekranla oranlı büyümez (~650px), yüzde
+   duraklar tablet ve 1024'te metnin ucunu açıkta bırakıyordu.
+   Renk --ink #1d1b18 = rgb(29,27,24). */
 .hero-home::before {
   content: '';
   position: absolute;
   inset: 0;
-  z-index: 1;
+  /* Fotoğrafın (z 0) üstünde, içeriğin (z 3) altında. */
+  z-index: 2;
   background:
-    linear-gradient(180deg, rgba(26, 28, 24, 0.5) 0%, rgba(26, 28, 24, 0.2) 32%, rgba(26, 28, 24, 0.25) 55%, rgba(26, 28, 24, 0.88) 100%),
-    radial-gradient(ellipse 100% 70% at 50% 100%, rgba(10, 12, 10, 0.75) 0%, transparent 55%);
+    linear-gradient(90deg,
+      rgba(29, 27, 24, 0.64) 0,
+      rgba(29, 27, 24, 0.58) 500px,
+      rgba(29, 27, 24, 0.38) 680px,
+      transparent 940px),
+    linear-gradient(180deg,
+      rgba(29, 27, 24, 0.64) 0%,
+      rgba(29, 27, 24, 0.58) 9%,
+      transparent 32%,
+      transparent 60%,
+      rgba(29, 27, 24, 0.55) 100%);
   pointer-events: none;
+  /* Tek orkestre edilmiş an (§8.10): scrim 0-350ms'de açılır. */
+  animation: hero-scrim-in var(--hero-fade) var(--ease) both;
+}
+/* Mobilde metin tam genişliği kullandığı için yönlü gradyan yerine
+   düz koyu bir taban gerekir. */
+@media (max-width: 767px) {
+  .hero-home::before {
+    /* hero-kusbakisi-v1.jpg'ye göre ölçüldü. En parlak yerler gökyüzü (logo),
+       ufuk (etiket) ve beyaz yapılar (ikinci düğme): orada 0.60. Koyun
+       kavisinin geçtiği %22-30 bandı 0.50'ye açılır. */
+    background:
+      linear-gradient(180deg,
+        rgba(29, 27, 24, 0.62) 0%,
+        rgba(29, 27, 24, 0.60) 14%,
+        rgba(29, 27, 24, 0.50) 22%,
+        rgba(29, 27, 24, 0.50) 30%,
+        rgba(29, 27, 24, 0.60) 38%,
+        rgba(29, 27, 24, 0.60) 52%,
+        rgba(29, 27, 24, 0.84) 100%);
+  }
 }
 
-/* Respect reduced-motion: hide the video, fall back to the static hero image */
+/* Hareket azaltma: açılış animasyonu yok, fotoğraf olduğu gibi durur. */
 @media (prefers-reduced-motion: reduce) {
-  .hero-video { display: none; }
+  .hero-home::before,
+  .hero-line { animation: none; }
 }
-.hero-home::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: clamp(200px, 32vh, 340px);
-  width: min(120px, 18vw);
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
-  z-index: 2;
-  pointer-events: none;
-  opacity: 0.9;
-}
-@media (max-width: 767px) {
-  .hero-home::after { bottom: clamp(240px, 38vh, 400px); }
-}
+/* Ortalanmış dekoratif ince çizgi kaldırıldı: metin sola alındığı için
+   artık hiçbir şeyi hizalamıyordu ve yalnızca süstü ("bir aksesuarı
+   çıkar"). Konum çizgisi görevini .hero-tag::before üstleniyor. */
 
 .hero-home-inner {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   width: 100%;
   max-width: 1120px;
-  text-align: center;
+  /* Sola hizalı: paragraflar hiçbir zaman ortalanmaz (§8.7). */
+  text-align: left;
+  /* Başlık dışındaki her şey (etiket, lede, CTA'lar, telefon) scrim'le
+     AYNI 350ms'lik tek fade'i paylaşır — ayrı bir "an" değil. Eskiden
+     her biri 0.85s'lik ayrı animasyonlarla 1.2s'ye yayılıyordu. */
+  animation: hero-scrim-in var(--hero-fade) var(--ease) both;
+}
+@media (min-width: 1024px) {
+  /* Masaüstünde metin bloğu kapsayıcının sol sütununda kalır — sağ taraf
+     fotoğrafın kompozisyonuna (koy kavisi) bırakılır.
+     46rem -> 38rem: 46rem 1440px'te viewport'un %62'sine uzanıyordu; orada
+     scrim 0.72 tabanının altına düşüyor VE koyun kavisinin üstüne biniyordu. */
+  .hero-home-inner { max-width: 38rem; }
 }
 
+/* Başlığın iki satırı: sahnedeki TEK hareket. 400ms arayla, opacity +
+   12px yukarı. Toplam 900ms'de sahne durur (§8.10). */
+.hero-line {
+  display: block;
+  animation: hero-line-in var(--hero-line) var(--ease) both;
+}
+.hero-line-1 { animation-delay: 100ms; }
+.hero-line-2 { animation-delay: calc(100ms + var(--hero-line-gap)); }
+
+/* Kutulu, 0.42em harf aralıklı BÜYÜK HARF rozet bırakıldı (§8.4 / Y5):
+   bu kalıp üretilmiş sayfaların en yaygın işareti. Yerine konumu tek bir
+   sessiz satır olarak, ince bir çizgiyle bağlanmış biçimde veriyoruz. */
 .hero-tag {
-  display: inline-block;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  color: rgba(255, 255, 255, 0.92);
-  font-size: 10px;
-  letter-spacing: 0.42em;
-  text-transform: uppercase;
-  padding: 8px 24px;
-  margin-bottom: 22px;
-  font-weight: 600;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  background: rgba(255, 255, 255, 0.06);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 14px;
+  letter-spacing: 0.01em;
+  font-weight: 500;
+  margin-bottom: var(--space-4);
+}
+.hero-tag::before {
+  content: "";
+  width: 34px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.55);
+  flex: none;
 }
 
 /* Floating booking bar (homepage) — one soft "pill" panel, no colored top bar.
@@ -483,7 +664,7 @@ img {
    box no longer reads as a thin bar, so it shouldn't keep pill corners. */
 .hero-booking-shell {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   width: 100%;
   max-width: 1080px;
   margin: clamp(16px, 3vh, 32px) auto 0;
@@ -594,11 +775,10 @@ img {
   letter-spacing: 0.12em;
   font-weight: 700;
   white-space: nowrap;
-  transition: background 0.25s, transform 0.2s;
+  transition: background var(--dur-micro) var(--ease);
 }
 .hero-booking-bar__submit:hover {
   background: var(--color-gold-dark);
-  transform: translateY(-1px);
 }
 @media (max-width: 1023px) {
   .hero-booking-bar {
@@ -625,10 +805,24 @@ img {
   }
 }
 
-/* Scroll indicator */
-@keyframes scrollPulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.3; }
+/* HERO — tek orkestre edilmiş an (§8.10). Toplam 900ms:
+   scrim + başlık dışı içerik 0-350ms · başlık 1. satır 100-500ms ·
+   başlık 2. satır 500-900ms. Başka giriş animasyonu yok.
+
+   `scrollPulse` KALDIRILDI: sonsuz döngüydü (§8.10'un yasak listesi),
+   metin sola alındığı hâlde ortada duruyordu, ve 8px / 0.4em harf
+   aralıklı BÜYÜK HARF rgba(255,255,255,.40) ile ~1.9:1 kontrasttaydı —
+   hem okunmuyor hem Y5'in tarif ettiği kalıbın ta kendisi. Kaydırma
+   daveti zaten yapısal: mobilde 88svh sonraki bölümü gösteriyor,
+   masaüstünde arama kartı alt kenara biniyor. */
+@keyframes hero-scrim-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes hero-line-in {
+  from { opacity: 0; transform: translateY(var(--hero-rise)); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 /* ===== STATS BAR ===== */
@@ -667,14 +861,22 @@ img {
   padding: 40px 20px;
   border: 1px solid transparent;
   border-radius: var(--radius-md);
-  transition: all 0.32s;
+  transition: border-color var(--dur-micro) var(--ease);
   background: #fff;
 }
-.amenity-card:hover {
-  border-color: var(--color-border);
-  box-shadow: var(--shadow-soft);
-  transform: translateY(-6px);
+/* Dokunmatikte hover tap sonrası yapışır; aynı sinyal :active ile verilir. */
+@media (hover: hover) and (pointer: fine) {
+  .amenity-card:hover {
+    border-color: var(--color-border);
+  }
+  .amenity-card:hover .amenity-icon { background: var(--color-gold); }
+  .amenity-card:hover .amenity-icon svg { color: #fff; }
 }
+.amenity-card:active {
+  border-color: var(--color-border);
+}
+.amenity-card:active .amenity-icon { background: var(--color-gold); }
+.amenity-card:active .amenity-icon svg { color: #fff; }
 
 .amenity-icon {
   width: 72px;
@@ -685,10 +887,8 @@ img {
   align-items: center;
   justify-content: center;
   margin: 0 auto 20px;
-  transition: all 0.3s;
+  transition: background var(--dur-micro) var(--ease);
 }
-.amenity-card:hover .amenity-icon { background: var(--color-gold); }
-.amenity-card:hover .amenity-icon svg { color: #fff; }
 
 /* ===== CTA BANNER — solid Ege blue field, no photo/overlay ===== */
 .cta-banner {
@@ -706,7 +906,7 @@ img {
   display: inline-block;
   margin: 16px 0 36px;
   letter-spacing: 2px;
-  transition: opacity 0.2s;
+  transition: opacity var(--dur-micro) var(--ease);
 }
 .phone-display:hover { opacity: 0.82; color: var(--color-gold); }
 
@@ -765,9 +965,8 @@ img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.55s ease;
+  transition: transform var(--dur-panel) var(--ease);
 }
-.gallery-item:hover img { transform: scale(1.1); }
 
 .gallery-overlay {
   position: absolute;
@@ -778,9 +977,17 @@ img {
   justify-content: flex-start;
   padding: 1.25rem 1.35rem;
   opacity: 0;
-  transition: opacity 0.4s ease;
+  transition: opacity var(--dur-panel) var(--ease);
 }
-.gallery-item:hover .gallery-overlay { opacity: 1; }
+
+/* Hover yalnızca gerçek fare imleci olan cihazlarda (§8.10 Görev 10):
+   dokunmatikte hover kalıcı "yapışma" yaratır. Dokunmatik karşılığı aynı
+   sinyali :active ile verir. */
+@media (hover: hover) and (pointer: fine) {
+  .gallery-item:hover img { transform: scale(1.03); }
+  .gallery-item:hover .gallery-overlay { opacity: .75; }
+}
+.gallery-item:active .gallery-overlay { opacity: .75; }
 
 .gallery-overlay__title {
   font-family: var(--font-heading);
@@ -801,59 +1008,33 @@ img {
   margin: 0;
 }
 
-/* Editorial mosaic (homepage gallery) — spec: masaüstünde grid-cols-4,
-   1 büyük karo (2×2, aspect-square) + 3 normal karo (aspect-[4/5]).
-   Satır yükseklikleri artık sabit px/vw değil, her karonun kendi
-   aspect-ratio'sundan türüyor (grid auto-row sizing); tüm karolar
-   object-cover + radius-md. Karo düzeni 2x2 büyük + col3/col4'te 3 dikey
-   karo bırakır — col4/row2 bilinçli bir negatif alan (dördüncü fotoğraf
-   yok, bu bir hata değil): karanlık zemin üzerinde sessiz lüks nefes payı. */
+/* Anasayfa galerisi: iki sıra, 7+5 ve 5+7 sütun. Dört fotoğraf da yatay
+   (3:2 / 4:3) olduğu için karolar o orana yakın tutulur ve ızgara her
+   genişlikte tam dikdörtgen biter, boş hücre kalmaz. Aynı sıradaki iki
+   karonun boyu satırdan gelir. */
 .gallery-section {
   background: var(--color-dark);
   padding: clamp(56px, 9vw, 96px) 0;
 }
 .gallery-mosaic {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-  max-width: 1280px;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 8px;
+  /* 1280px kapsayıcı - iki yan 16px: başlıkla aynı hizada başlar ve biter. */
+  max-width: 1248px;
   margin: 0 auto;
 }
-.gallery-mosaic .gallery-item {
-  aspect-ratio: auto;
-}
-.gallery-mosaic__hero {
-  grid-column: 1 / 3;
-  grid-row: 1 / 3;
-  aspect-ratio: 1;
-}
-.gallery-mosaic__a { grid-column: 3; grid-row: 1; aspect-ratio: 4 / 5; }
-.gallery-mosaic__b { grid-column: 4; grid-row: 1; aspect-ratio: 4 / 5; }
-.gallery-mosaic__c { grid-column: 3; grid-row: 2; aspect-ratio: 4 / 5; }
-
-@media (max-width: 991px) {
-  .gallery-mosaic {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .gallery-mosaic__hero {
-    grid-column: 1 / -1;
-    grid-row: auto;
-    aspect-ratio: 16 / 9;
-  }
-  .gallery-mosaic__a { grid-column: 1; grid-row: auto; aspect-ratio: 4 / 5; }
-  .gallery-mosaic__b { grid-column: 2; grid-row: auto; aspect-ratio: 4 / 5; }
-  .gallery-mosaic__c { grid-column: 1 / -1; grid-row: auto; aspect-ratio: 16 / 9; }
-}
+/* Satır yüksekliğini geniş karonun oranı belirler, dar karo ona uyar.
+   <Image fill> mutlak konumlu olduğundan geniş karoda oran şart: yoksa satır
+   0px'e çöker (bulgu K5). Seçiciler .gallery-item'ın 1:1 oranını ezmek için
+   kapsayıcıyla nitelendirilir. */
+.gallery-mosaic .gallery-mosaic__wide { grid-column: span 7; aspect-ratio: 16 / 9; }
+.gallery-mosaic .gallery-mosaic__narrow { grid-column: span 5; aspect-ratio: auto; }
 
 @media (max-width: 767px) {
-  .gallery-mosaic {
-    grid-template-columns: 1fr;
-  }
-  .gallery-mosaic__hero,
-  .gallery-mosaic__a,
-  .gallery-mosaic__b,
-  .gallery-mosaic__c {
-    grid-column: 1;
+  .gallery-mosaic .gallery-mosaic__wide,
+  .gallery-mosaic .gallery-mosaic__narrow {
+    grid-column: 1 / -1;
     aspect-ratio: 4 / 3;
   }
   /* Touch: always show caption band (no hover) */
@@ -877,13 +1058,18 @@ img {
   border: 1px solid var(--color-border);
   overflow: hidden;
   margin-bottom: 32px;
-  transition: border-color 0.35s, transform 0.35s;
+  transition: border-color var(--dur-micro) var(--ease);
   background: #fff;
   border-radius: var(--radius-md);
 }
-.room-list-card:hover {
+/* Dokunmatikte hover tap sonrası yapışır; aynı sinyal :active ile verilir. */
+@media (hover: hover) and (pointer: fine) {
+  .room-list-card:hover {
+    border-color: var(--color-gold);
+  }
+}
+.room-list-card:active {
   border-color: var(--color-gold);
-  transform: translateY(-2px);
 }
 
 /* ===== AMENITY TAG ===== */
@@ -900,7 +1086,9 @@ img {
   color: var(--color-dark);
   font-weight: 500;
   margin: 5px;
-  transition: border-color 0.25s, color 0.25s, background 0.25s;
+  transition: border-color var(--dur-micro) var(--ease),
+              color var(--dur-micro) var(--ease),
+              background var(--dur-micro) var(--ease);
 }
 .amenity-tag:hover {
   background: var(--color-ivory);
@@ -934,7 +1122,7 @@ img {
   display: block;
   margin: 20px 0 10px;
   letter-spacing: 2px;
-  transition: opacity 0.2s;
+  transition: opacity var(--dur-micro) var(--ease);
   line-height: 1;
 }
 .phone-big:hover { opacity: 0.8; color: var(--color-gold); }
@@ -944,12 +1132,17 @@ img {
   padding: 40px 24px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  transition: border-color 0.3s, transform 0.3s;
+  transition: border-color var(--dur-micro) var(--ease);
   height: 100%;
 }
-.step-card:hover {
+/* Dokunmatikte hover tap sonrası yapışır; aynı sinyal :active ile verilir. */
+@media (hover: hover) and (pointer: fine) {
+  .step-card:hover {
+    border-color: var(--color-gold);
+  }
+}
+.step-card:active {
   border-color: var(--color-gold);
-  transform: translateY(-4px);
 }
 
 .step-number {
@@ -987,13 +1180,22 @@ img {
   padding: 44px 24px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  transition: border-color 0.3s, transform 0.3s;
+  transition: border-color var(--dur-micro) var(--ease);
   height: 100%;
 }
-.contact-info-card:hover {
-  border-color: var(--color-gold);
-  transform: translateY(-4px);
+/* Dokunmatikte hover tap sonrası yapışır; aynı sinyal :active ile verilir. */
+@media (hover: hover) and (pointer: fine) {
+  .contact-info-card:hover {
+    border-color: var(--color-gold);
+  }
+  .contact-info-card:hover .contact-icon { background: var(--color-gold); }
+  .contact-info-card:hover .contact-icon svg { color: #fff; }
 }
+.contact-info-card:active {
+  border-color: var(--color-gold);
+}
+.contact-info-card:active .contact-icon { background: var(--color-gold); }
+.contact-info-card:active .contact-icon svg { color: #fff; }
 
 .contact-icon {
   width: 68px;
@@ -1004,10 +1206,8 @@ img {
   align-items: center;
   justify-content: center;
   margin: 0 auto 18px;
-  transition: all 0.3s;
+  transition: background var(--dur-micro) var(--ease);
 }
-.contact-info-card:hover .contact-icon { background: var(--color-gold); }
-.contact-info-card:hover .contact-icon svg { color: #fff; }
 
 /* Form */
 .form-field {
@@ -1020,7 +1220,9 @@ img {
   font-size: 14px;
   color: var(--color-dark);
   font-family: var(--font-body);
-  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  transition: border-color var(--dur-micro) var(--ease),
+              box-shadow var(--dur-micro) var(--ease),
+              background var(--dur-micro) var(--ease);
   width: 100%;
   outline: none;
   background: #faf9f6;
@@ -1077,7 +1279,7 @@ img {
   left: 32px;
   width: 46px;
   height: 46px;
-  background: rgba(26, 28, 24, 0.82);
+  background: rgba(29, 27, 24, 0.85);
   color: #fff;
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 50%;
@@ -1088,56 +1290,29 @@ img {
   z-index: 1003;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  transition: background 0.25s, transform 0.2s;
+  transition: background var(--dur-micro) var(--ease);
 }
 .ambient-toggle:hover {
   background: var(--color-gold-dark);
-  transform: translateY(-2px);
 }
-/* On mobile lift above the sticky reserve CTA; keep on the left (back-to-top is right) */
+/* Mobilde sabit rezervasyon barının ÜSTÜNE alınır; solda kalır (sağda
+   WhatsApp ve back-to-top var). Yükseklik artık --sticky-cta-h
+   token'ından okunuyor: bar yüksekliği değişirse burası da takip eder
+   (bulgu K3'teki çakışmanın nedeni sabit sayılarla hesaplanmasıydı). */
 @media (max-width: 1023px) {
   .ambient-toggle {
-    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--sticky-cta-h) + 12px + env(safe-area-inset-bottom, 0px));
     left: 16px;
   }
 }
 
-/* ===== WHATSAPP FLOATING BUTTON (Task 05) ===== */
-.whatsapp-fab {
-  position: fixed;
-  right: 24px;
-  bottom: 96px;
-  width: 54px;
-  height: 54px;
-  background: #25d366;
-  color: #fff;
-  border-radius: var(--radius-pill);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: var(--shadow-lift);
-  z-index: 1002;
-  text-decoration: none;
-  transition: transform 0.3s ease, opacity 0.3s ease, background 0.2s;
-}
-.whatsapp-fab:hover {
-  background: #1fb457;
-  color: #fff;
-  transform: translateY(-2px);
-}
-.whatsapp-fab--hidden {
-  opacity: 0;
-  transform: translateY(24px);
-  pointer-events: none;
-}
-@media (max-width: 1023px) {
-  .whatsapp-fab {
-    right: 16px;
-    bottom: calc(72px + 66px + env(safe-area-inset-bottom, 0px));
-    width: 48px;
-    height: 48px;
-  }
-}
+/* ===== WHATSAPP FLOATING BUTTON =====
+   `.whatsapp-fab` kuralları KALDIRILDI (ölü kod). Bileşen artık konumunu
+   --sticky-cta-h token'ından okuyan Tailwind sınıflarıyla kuruyor ve
+   dolgusu WhatsApp yeşili (#25d366) yerine --color-ink — bulgu O6:
+   sayfadaki en parlak öğe otelin kendi içeriği değil üçüncü taraf marka
+   rengiydi ve görsel hiyerarşinin tepesini işgal ediyordu.
+   Burada yalnızca gizleme yardımcısı kaldı. */
 
 /* ===== BACK TO TOP ===== */
 .back-to-top {
@@ -1155,7 +1330,9 @@ img {
   cursor: pointer;
   opacity: 0;
   visibility: hidden;
-  transition: all 0.35s;
+  transition: opacity var(--dur-panel) var(--ease),
+              visibility var(--dur-panel) var(--ease),
+              background var(--dur-panel) var(--ease);
   z-index: 1003;
   text-decoration: none;
   font-size: 17px;
@@ -1165,7 +1342,6 @@ img {
 .back-to-top:hover {
   background: var(--color-gold-dark);
   color: #fff;
-  transform: translateY(-4px);
 }
 
 /* ===== RATING BADGE ===== */
@@ -1307,11 +1483,17 @@ img {
   background: #fff;
   border: 1px solid var(--color-border);
   padding: clamp(28px, 4vw, 40px);
-  transition: border-color 0.35s;
+  transition: border-color var(--dur-micro) var(--ease);
   border-radius: var(--radius-md);
   position: relative;
 }
-.booking-card:hover {
+/* Dokunmatikte hover tap sonrası yapışır; aynı sinyal :active ile verilir. */
+@media (hover: hover) and (pointer: fine) {
+  .booking-card:hover {
+    border-color: var(--color-gold-light);
+  }
+}
+.booking-card:active {
   border-color: var(--color-gold-light);
 }
 
@@ -1358,7 +1540,9 @@ img {
   border: 2px solid var(--color-border);
   background: var(--color-ivory);
   color: var(--color-text-light);
-  transition: all 0.25s ease;
+  transition: background var(--dur-sm) var(--ease),
+              border-color var(--dur-sm) var(--ease),
+              color var(--dur-sm) var(--ease);
 }
 .booking-progress-step--active::before {
   background: var(--color-dark);
@@ -1447,11 +1631,16 @@ img {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   overflow: hidden;
-  transition: border-color 0.3s, transform 0.35s;
+  transition: border-color var(--dur-micro) var(--ease);
 }
-.room-select-card:hover {
+/* Dokunmatikte hover tap sonrası yapışır; aynı sinyal :active ile verilir. */
+@media (hover: hover) and (pointer: fine) {
+  .room-select-card:hover {
+    border-color: var(--color-gold);
+  }
+}
+.room-select-card:active {
   border-color: var(--color-gold);
-  transform: translateY(-2px);
 }
 .room-select-card__media {
   position: relative;
@@ -1499,6 +1688,13 @@ img {
   background: var(--color-dark);
   color: #fff;
   border-color: var(--color-dark);
+}
+/* Durum sinyali: müsaitlik. Sinyal renkleri YALNIZCA durum bildirir,
+   dekorasyon değildir. Geçiş animasyonu yok — durum anında değişir. */
+.room-select-card__tag--signal {
+  background: color-mix(in srgb, var(--color-olive-signal) 10%, transparent);
+  color: var(--color-olive-signal);
+  border-color: color-mix(in srgb, var(--color-olive-signal) 25%, transparent);
 }
 .room-select-card__media img {
   width: 100%;
@@ -1570,12 +1766,11 @@ img {
   text-transform: uppercase;
   font-weight: 700;
   text-decoration: none;
-  transition: background 0.2s, transform 0.2s;
+  transition: background-color var(--dur-micro) var(--ease);
 }
 .sticky-book-cta__btn:hover {
   background: var(--color-gold-dark);
   color: #fff !important;
-  transform: translateY(-1px);
 }
 
 /* Room detail page (Task 05) */
@@ -1588,11 +1783,16 @@ img {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   overflow: hidden;
-  transition: border-color 0.3s, transform 0.3s;
+  transition: border-color var(--dur-micro) var(--ease);
 }
-.similar-room-card:hover {
+/* Dokunmatikte hover tap sonrası yapışır; aynı sinyal :active ile verilir. */
+@media (hover: hover) and (pointer: fine) {
+  .similar-room-card:hover {
+    border-color: var(--color-gold);
+  }
+}
+.similar-room-card:active {
   border-color: var(--color-gold);
-  transform: translateY(-3px);
 }
 
 /* Alternative-date suggestion chips (Task 05) */
@@ -1608,7 +1808,8 @@ img {
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s, color 0.2s;
+  transition: background-color var(--dur-micro) var(--ease),
+              color var(--dur-micro) var(--ease);
 }
 .date-alternative-chip:hover {
   background: var(--color-gold);
@@ -1627,6 +1828,28 @@ img {
   background: var(--color-warm);
 }
 
+/* Satır içi form hatası — 180ms, opacity + 4px AŞAĞI. Hata, ait olduğu
+   alandan aşağı doğru çıkar. Titreme/shake YOK: §8.2 "sakin, kendinden
+   emin". Renk --color-clay; kırmızı tonu bu palette hiç yok. */
+@keyframes field-error-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.field-error {
+  color: var(--color-clay);
+  animation: field-error-in var(--dur-sm) var(--ease) both;
+}
+
+/* Müsaitlik beklerken: PARILTISIZ skeleton. Parıltı sonsuz döngüdür
+   (§8.10 yasak listesi). Burada cevabın ŞEKLİ biliniyor (N oda kartı),
+   dolayısıyla spinner değil skeleton doğru sinyal: düzeni korur, CLS
+   üretmez ve reduced-motion'da donmaz. */
+.skeleton-row {
+  background: var(--color-stone-05);
+  border: 1px solid var(--color-stone-15);
+  border-radius: var(--radius-md);
+}
+
 /* ===== ADMIN ===== */
 .admin-sidebar {
   background: var(--color-dark);
@@ -1638,7 +1861,7 @@ img {
   background: #fff;
   border: 1px solid var(--color-border);
   padding: 24px;
-  transition: all 0.3s;
+  transition: border-color var(--dur-micro) var(--ease);
 }
 
 /* Admin status chips — clear, print-friendly semantics */
@@ -1681,7 +1904,10 @@ img {
 @media (max-width: 767px) {
   .section-py { padding: 64px 0; }
   .section-sm { padding: 44px 0; }
-  .hero-home { min-height: 100svh; }
+  /* `.hero-home { min-height: 100svh }` KALDIRILDI: bu geç gelen kural,
+     yukarıdaki 88svh niyetini (§8.11) sessizce eziyordu. 88svh mobilde
+     alttan bir sonraki bölümden şerit gösterir — kaydırma daveti bu,
+     ayrıca kaldırılan scroll göstergesinin yerini bu tutuyor. */
   .page-hero { height: 320px; }
   .gallery-grid-4 { grid-template-columns: repeat(2, 1fr) !important; }
   /* O3: prevent iOS Safari auto-zoom on focus (requires font-size >= 16px on mobile) */
@@ -1695,6 +1921,18 @@ img {
        72px clears the CTA bar on notch-less devices; the CTA bar's own
        growth on notched devices naturally pushes content up enough. */
     bottom: 72px;
+  }
+}
+
+/* Bulgu K3 (masaüstü ayağı): WhatsApp balonu lg kırılımında right:24px /
+   bottom:24px'e oturuyor; back-to-top ise 32/32'deydi ve ikisi 40x40px
+   üst üste biniyordu (ölçüldü). Back-to-top balonun ÜSTÜNE istiflendi;
+   right değeri, 46px'lik düğmenin merkezi 48px'lik balonunkiyle
+   hizalansın diye 25px. */
+@media (min-width: 1024px) {
+  .back-to-top {
+    right: 25px;
+    bottom: 84px;
   }
 }
 

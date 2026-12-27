@@ -3,7 +3,6 @@
 import type { SearchParams, RoomResult } from "./booking-flow";
 import { useLocale, useTranslations } from "next-intl";
 import { CalendarDays, Users, BedDouble, ShieldCheck } from "lucide-react";
-import { calculateStayTotal } from "@/lib/config/pricing";
 import { approxEur } from "@/lib/config/hotel";
 
 interface Props {
@@ -32,7 +31,8 @@ export default function BookingSummary({ search, room }: Props) {
   const num = (n: number) => n.toLocaleString(intlLocale);
 
   const nights = nightCount(search.checkIn, search.checkOut);
-  const stay = calculateStayTotal(room.roomType, search.checkIn, search.checkOut);
+  // Toplam tutar arama yanıtındaki panel `totalPrice`'ından gelir.
+  const total = room.totalPrice > 0 ? room.totalPrice : null;
   const roomLabel = tr.has(room.roomType) ? tr(room.roomType) : room.label;
 
   return (
@@ -99,27 +99,23 @@ export default function BookingSummary({ search, room }: Props) {
 
       {/* Konaklama bedeli (toplam) */}
       <div className="mt-1 mb-4 pt-4 border-t border-border">
-        {stay.total != null ? (
+        {total != null ? (
           <>
             <div className="flex justify-between items-center text-[13px] text-text mb-2">
-              <span>
-                {stay.uniform && stay.fromPrice != null
-                  ? t("priceLine", { price: num(stay.fromPrice), nights: stay.nights })
-                  : t("nightsStay", { nights: stay.nights })}
-              </span>
-              <span className="font-medium text-dark">{num(stay.total)} ₺</span>
+              <span>{t("nightsStay", { nights })}</span>
+              <span className="font-medium text-dark">{num(total)} ₺</span>
             </div>
             <div className="flex justify-between items-baseline">
               <span className="text-[11px] uppercase tracking-[0.18em] text-text-light font-semibold">
                 {t("totalVat")}
               </span>
               <span className="font-heading text-[1.45rem] font-semibold text-dark leading-none">
-                {num(stay.total)} ₺
+                {num(total)} ₺
               </span>
             </div>
             {locale === "en" && (
               <div className="text-right text-[11px] text-text-light mt-1">
-                {t("approxEur", { amount: num(approxEur(stay.total)) })}
+                {t("approxEur", { amount: num(approxEur(total)) })}
               </div>
             )}
           </>

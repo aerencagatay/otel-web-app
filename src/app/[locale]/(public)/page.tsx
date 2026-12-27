@@ -9,6 +9,7 @@ import LocationSection from "@/components/home/location-section";
 import ReviewsSection from "@/components/home/reviews-section";
 import GalleryStrip from "@/components/home/gallery-strip";
 import AmbientSound from "@/components/home/ambient-sound";
+import { panelStartingPrices } from "@/lib/panel/client";
 
 export default async function HomePage({
   params,
@@ -17,6 +18,8 @@ export default async function HomePage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  // Oda kartlarının başlangıç fiyatı panelden (saatlik önbellek).
+  const startingPrices = await panelStartingPrices();
 
   return (
     <>
@@ -24,7 +27,7 @@ export default async function HomePage({
       <HeroHome />
       <StatsBar />
       <AboutSnippet />
-      <FeaturedRooms />
+      <FeaturedRooms startingPrices={startingPrices} />
       <AmenitiesGrid />
       <CtaBanner />
       <LocationSection />

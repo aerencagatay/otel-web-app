@@ -33,3 +33,6 @@ dist/
 coverage/
 .nyc_output/
 .superpowers/
+
+# Panel dokumu (misafir verisi icerir)
+/export/
